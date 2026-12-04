@@ -593,7 +593,7 @@
 
   /* ========== 启动 ========== */
   if (CONFIG.logoImage) $('#brandLogo').src = CONFIG.logoImage;
-  $('#ver').textContent = 'v' + (CONFIG.version || '0.0.0');
+  $('#ver').textContent = 'v' + OK.version;
   fillIcons();
   i18n.apply();
   readHash();

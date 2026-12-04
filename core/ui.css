@@ -863,3 +863,43 @@ svg {
 .card__art img[hidden] {
   display: none;
 }
+
+/* ---------- 新版本提示条 ---------- */
+.update-bar {
+  position: fixed;
+  z-index: 300;
+  left: 50%;
+  bottom: calc(16px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  max-width: calc(100vw - 24px);
+  padding: 8px 10px 8px 18px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-lg);
+  transform: translate(-50%, 140%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.update-bar.is-show {
+  transform: translate(-50%, 0);
+}
+
+.update-bar strong {
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* 手机工具页底部有固定按钮，提示条放在它上面 */
+@media (max-width: 860px) {
+  .update-bar {
+    bottom: calc(96px + var(--safe-bottom));
+  }
+}

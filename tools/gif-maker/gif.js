@@ -689,7 +689,7 @@
     $('#saveBtn').hidden = !state.resultBlob;
     $('#staleNotice').hidden = !(state.resultBlob && state.stale);
     const saveLabel = $('#saveLabel');
-    saveLabel.dataset.i18n = useAlbum ? 'gf.saveAlbum' : 'gf.download';
+    saveLabel.dataset.i18n = 'gf.download';
     saveLabel.textContent = t(saveLabel.dataset.i18n);
 
     // 手机底部按钮：没结果或设置改过 → 生成；有新结果 → 保存
@@ -700,7 +700,7 @@
     btn.disabled = state.busy;
     btn.dataset.action = wantSave ? 'save' : 'generate';
     btn.innerHTML = OK.icon(wantSave ? 'download' : 'film') + '<span>' +
-      t(wantSave ? (useAlbum ? 'gf.saveAlbum' : 'gf.download') : (state.resultBlob ? 'gf.regenerate' : 'gf.generate')) + '</span>';
+      t(wantSave ? 'gf.download' : (state.resultBlob ? 'gf.regenerate' : 'gf.generate')) + '</span>';
   }
 
   function syncControls() {

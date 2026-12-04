@@ -22,7 +22,6 @@
 window.OMNIKIT = window.OMNIKIT || {};
 
 window.OMNIKIT.config = {
-  version: '0.1.0',
 
   // 首页 banner 整张图：电脑横版 2720 × 600，手机 1080 × 540
   heroDesktop: 'assets/hero-desktop.png',

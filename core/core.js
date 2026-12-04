@@ -13,6 +13,18 @@
 
   const OK = (window.OMNIKIT = window.OMNIKIT || {});
 
+  /**
+   * 当前版本号。每次更新上线时，这里和根目录的 version.json 要一起改成同一个新版本号。
+   * 打开页面或从后台切回来时，会去读 version.json；发现不一样就说明有新版本。
+   */
+  OK.version = '0.3.0';
+
+  /* 网站根目录（core.js 的上一级），工具页在子文件夹里也能找到 version.json */
+  const ROOT = (function () {
+    const src = (document.currentScript && document.currentScript.src) || '';
+    return src ? src.replace(/core\/core\.js.*$/, '') : './';
+  })();
+
   /* ========== 本地存储 ========== */
   const PREFIX = 'omnikit:';
 
@@ -86,6 +98,8 @@
       'footer': '所有处理都在你的浏览器本地完成',
       'tool.back': '返回工具箱',
       'splash.sub': '今天也顺手',
+      'update.available': '有新版本',
+      'update.now': '点这里更新',
       'result.count': '共 {n} 个'
     },
     en: {
@@ -138,6 +152,8 @@
       'footer': 'Everything is processed locally in your browser',
       'tool.back': 'Back to OmniKit',
       'splash.sub': 'Handy, every day',
+      'update.available': 'A new version is ready',
+      'update.now': 'Update now',
       'result.count': '{n} tools'
     }
   };
@@ -313,6 +329,62 @@
       el.innerHTML = icon(el.dataset.icon);
     });
   }
+
+  /* ========== 自动检查更新 ==========
+   * 1. 打开页面、或从后台切回来时，读一次 version.json（明确要求不用缓存）
+   * 2. 版本号不同 → 首页：直接刷新；工具页：底部弹提示，由你点了再刷新（免得做到一半的东西没了）
+   * 3. 刷新时网址带上新版本号，确保拿到的是新页面而不是旧缓存
+   * 4. 断网或读取失败：什么都不做
+   */
+  let lastCheck = 0;
+
+  function freshUrl(version) {
+    const url = new URL(location.href);
+    url.searchParams.set('v', version);
+    return url.toString();
+  }
+
+  function showUpdateBar(version) {
+    if (document.querySelector('.update-bar')) return;
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'update-bar';
+    bar.innerHTML = '<span>' + i18n.t('update.available') + '</span><strong>' + i18n.t('update.now') + '</strong>';
+    bar.addEventListener('click', () => location.replace(freshUrl(version)));
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add('is-show'));
+  }
+
+  async function checkUpdate() {
+    const now = Date.now();
+    if (now - lastCheck < 30000) return; // 30 秒内不重复检查
+    lastCheck = now;
+    try {
+      const res = await fetch(ROOT + 'version.json?t=' + now, { cache: 'no-store' });
+      if (!res.ok) return;
+      const latest = String((await res.json()).version || '');
+      if (!latest || latest === OK.version) return;
+
+      // 防止反复刷新：同一个新版本只自动刷新一次
+      let tried = null;
+      try { tried = sessionStorage.getItem('omnikit:reloadedFor'); } catch (e) { /* 忽略 */ }
+
+      if (OK.autoUpdate && tried !== latest) {
+        try { sessionStorage.setItem('omnikit:reloadedFor', latest); } catch (e) { /* 忽略 */ }
+        location.replace(freshUrl(latest));
+      } else {
+        showUpdateBar(latest);
+      }
+    } catch (e) {
+      /* 断网等情况：忽略 */
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', checkUpdate);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkUpdate();
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) checkUpdate(); });
 
   /* 立即应用主题，避免闪烁 */
   theme.apply();
