@@ -208,13 +208,13 @@ svg {
   box-shadow: var(--shadow-sm);
 }
 
-/* ---------- 分类标签 ---------- */
+/* ---------- 分类标签（第二层，比首页主标签小一级、淡一级） ---------- */
 .chips {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 4px 2px 10px;
+  padding: 2px 2px 12px;
   margin: 0 -2px;
   scroll-snap-type: x proximity;
 }
@@ -224,25 +224,38 @@ svg {
 }
 
 .chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: var(--tap);
-  padding: 0 18px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-2);
   font-weight: 600;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   white-space: nowrap;
   flex: none;
   scroll-snap-align: start;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* 看起来小，手指能点的范围仍然够大 */
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -5px -2px;
+}
+
+.chip .ico {
+  width: 15px;
+  height: 15px;
 }
 
 .chip:hover {
-  border-color: var(--primary-2);
+  color: var(--text);
+  background: var(--surface-sunk);
 }
 
 .chip .count {
@@ -251,14 +264,13 @@ svg {
 }
 
 .chip.is-on {
-  color: #fff;
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--primary-2), var(--primary));
-  box-shadow: 0 8px 18px -10px var(--primary);
+  color: var(--primary-ink);
+  background: var(--primary-soft);
 }
 
 .chip.is-on .count {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--primary-ink);
+  opacity: 0.7;
 }
 
 /* ---------- 分段选择器 ---------- */
