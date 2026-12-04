@@ -87,6 +87,21 @@ window.OMNIKIT.tools = [
     tags: ['圣杯', '掷杯', '筊', '求签', '占卜', 'jiaobei', 'fun']
   },
 
+  {
+    id: 'daily-card',
+    path: 'tools/daily-card/',
+    category: 'fun',
+    color: 'pink',
+    iconWide: null,
+    iconCompact: null,
+    glyph: 'star',
+    status: 'ready',
+    hidden: true, // demo 阶段先隐藏
+    name: { zh: '吉日小签', en: 'Daily Card' },
+    desc: { zh: '每天一张今日小签，宜忌幸运色。', en: 'A little card of luck for every day.' },
+    tags: ['小签', '运势', '宜忌', '黄历', 'daily', 'luck']
+  },
+
   /* ---------- 以下为预留位：先隐藏，需要看排版效果时把 hidden 改成 false ---------- */
   {
     id: 'slot-03',

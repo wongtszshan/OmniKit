@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <title>吉日小签 · OmniKit</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="OmniKit">
+  <link rel="stylesheet" href="../../core/theme.css?v=0.3.8">
+  <link rel="stylesheet" href="../../core/ui.css?v=0.3.8">
+  <link rel="stylesheet" href="../../core/tool.css?v=0.3.8">
+  <link rel="stylesheet" href="daily.css?v=0.3.8">
+  <script src="../../core/core.js?v=0.3.8"></script>
+  <script src="../../core/tool.js?v=0.3.8" defer></script>
+  <script src="i18n.js?v=0.3.8"></script>
+  <script src="data.js?v=0.3.8"></script>
+  <script src="art.js?v=0.3.8"></script>
+  <script src="daily.js?v=0.3.8" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title"><span data-i18n="dc.name">吉日小签</span></h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="dc-page">
+
+      <!-- 卡片 -->
+      <section class="dc-stage">
+        <div class="dc-nav">
+          <button class="icon-btn" type="button" id="prevDay" data-i18n-aria="dc.prev" aria-label="前一天"><span data-icon="back"></span></button>
+          <button class="btn btn--soft btn--sm" type="button" id="todayBtn" data-i18n="dc.today">今天</button>
+          <button class="icon-btn" type="button" id="nextDay" data-i18n-aria="dc.next" aria-label="后一天"><span data-icon="arrow"></span></button>
+        </div>
+        <div id="card"></div>
+        <p class="dc-demo" data-i18n="dc.demo">Demo：角色和幸运物是占位图，之后换成你的插画</p>
+      </section>
+
+      <!-- 设置与拆解 -->
+      <div class="dc-side">
+        <section class="panel">
+          <label class="dc-name">
+            <span data-i18n="dc.nameLabel">输入名字（可选，不会保存）</span>
+            <input type="text" id="nameInput" maxlength="20" autocomplete="off" data-i18n-placeholder="dc.namePlaceholder">
+          </label>
+          <button class="btn btn--primary btn--block" type="button" id="randomBtn">
+            <span data-icon="star"></span><span data-i18n="dc.random">随便看看</span>
+          </button>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel__title" data-i18n="dc.breakdown">这张卡是怎么组合出来的</h2>
+          <p class="dc-sub" data-i18n="dc.breakdownSub">每一层都按日期轮流挑选，一轮用完才会重复</p>
+          <ul class="dc-layers" id="layers"></ul>
+          <p class="dc-total" id="total"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

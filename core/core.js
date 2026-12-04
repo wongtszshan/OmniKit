@@ -17,7 +17,7 @@
    * 当前版本号。每次更新上线时，这里和根目录的 version.json 要一起改成同一个新版本号。
    * 打开页面或从后台切回来时，会去读 version.json；发现不一样就说明有新版本。
    */
-  OK.version = '0.3.7';
+  OK.version = '0.3.8';
 
   /* 网站根目录（core.js 的上一级），工具页在子文件夹里也能找到 version.json */
   const ROOT = (function () {
