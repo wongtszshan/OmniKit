@@ -91,14 +91,13 @@ window.OMNIKIT.tools = [
     id: 'daily-card',
     path: 'tools/daily-card/',
     category: 'fun',
-    color: 'pink',
-    iconWide: null,
-    iconCompact: null,
+    color: 'sky',
+    iconWide: 'icons/wide/daily-card.png',
+    iconCompact: 'icons/compact/daily-card.png',
     glyph: 'star',
     status: 'ready',
-    hidden: true, // demo 阶段先隐藏
     name: { zh: '吉日小签', en: 'Daily Card' },
-    desc: { zh: '每天一张今日小签，宜忌幸运色。', en: 'A little card of luck for every day.' },
+    desc: { zh: '每天一张小签，看看今日宜忌。', en: 'A little card of luck for every day.' },
     tags: ['小签', '运势', '宜忌', '黄历', 'daily', 'luck']
   },
 

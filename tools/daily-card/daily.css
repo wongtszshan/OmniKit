@@ -40,7 +40,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  aspect-ratio: 4 / 5;
   padding: 18px;
   border-radius: 28px;
   background: #fffaf7;
@@ -99,59 +98,53 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
-/* 插画区：渐变 + 图案（代码生成），主角在中间，幸运物在右下 */
+/* 插画区：3:2，跟背景图 1200 × 800 一致；角色在中间，幸运物在右下 */
 .dc__art {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  aspect-ratio: 3 / 2;
   border-radius: 20px;
-  background-color: var(--c1);
-  background-image: linear-gradient(150deg, var(--c1), var(--c2));
+  background: var(--c1);
   overflow: hidden;
 }
 
-.dc__art::before {
-  content: "";
+.dc__bg {
   position: absolute;
   inset: 0;
-  opacity: 0.55;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.dc--dots .dc__art::before {
-  background: radial-gradient(circle, #fff 2.5px, transparent 3px) 0 0 / 22px 22px;
-}
-
-.dc--stars .dc__art::before {
-  background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath fill='%23fff' d='M12 6l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1zM44 28l1.5 3.5 3.5.5-2.5 2.5.6 3.5-3.1-1.7-3.1 1.7.6-3.5-2.5-2.5 3.5-.5z'/%3E%3C/svg%3E") 0 0 / 60px 60px repeat;
-}
-
-.dc--clouds .dc__art::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath fill='%23fff' d='M14 30a10 10 0 0 1 19-4 8 8 0 0 1 13 6H14zM70 66a12 12 0 0 1 23-5 9 9 0 0 1 15 7H70z'/%3E%3C/svg%3E") 0 0 / 120px 80px repeat;
-}
-
-.dc--waves .dc__art::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.5' d='M0 8q10-8 20 0t20 0'/%3E%3C/svg%3E") 0 0 / 40px 16px repeat;
-}
-
+/* 角色图 800 × 800：画面高度的 108%，底边稍微超出，让脚踩在地面上 */
 .dc__char {
   position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: 62%;
+  left: 46%;
+  bottom: -4%;
+  height: 108%;
+  aspect-ratio: 1;
   transform: translateX(-50%);
-  filter: drop-shadow(0 10px 12px rgba(90, 30, 80, 0.18));
+  filter: drop-shadow(0 8px 10px rgba(90, 30, 80, 0.18));
 }
 
 .dc__item {
   position: absolute;
-  right: 6%;
+  right: 5%;
   bottom: 8%;
-  width: 26%;
+  display: grid;
+  place-items: center;
+  width: 25%;
   aspect-ratio: 1;
-  padding: 6%;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.55);
   box-shadow: 0 8px 16px -8px rgba(90, 30, 80, 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.dc__item img {
+  width: 100%;
+  height: 100%;
 }
 
 .dc__stars {

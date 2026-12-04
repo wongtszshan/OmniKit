@@ -110,34 +110,38 @@ window.DAILY = {
     { zh: '葡萄紫', hex: '#9b6bc9' }
   ],
 
-  /* 幸运物：名字要跟图片对应（demo 里用代码画的占位图） */
+  /* 幸运物：图片在 assets/item-<id>.png，名字跟图片对应 */
   items: [
     { id: 'coffee', zh: '一杯好咖啡' },
     { id: 'clover', zh: '四叶草' },
     { id: 'umbrella', zh: '小雨伞' },
-    { id: 'key', zh: '旧钥匙' },
+    { id: 'key', zh: '小钥匙' },
     { id: 'star', zh: '小星星' },
-    { id: 'heart', zh: '爱心贴纸' },
+    { id: 'heart', zh: '一颗爱心' },
     { id: 'moon', zh: '弯弯月亮' },
     { id: 'flower', zh: '一朵小花' },
     { id: 'candy', zh: '水果糖' },
     { id: 'letter', zh: '一封信' }
   ],
 
-  /* 主角：demo 里用代码画的占位角色，之后换成你画的图 */
+  /* 主角：图片在 assets/char-<n>.png */
   characters: [
-    { id: 'cat', zh: '小猫' },
-    { id: 'bear', zh: '小熊' },
-    { id: 'bunny', zh: '小兔' },
-    { id: 'chick', zh: '小鸡' }
+    { img: 'char-1.png', zh: '企鹅' },
+    { img: 'char-2.png', zh: '青蛙' },
+    { img: 'char-3.png', zh: '小猫' },
+    { img: 'char-4.png', zh: '柴犬' },
+    { img: 'char-5.png', zh: '狐狸' },
+    { img: 'char-6.png', zh: '小兔' }
   ],
 
-  /* 背景配色（两色渐变）× 背景图案 × 边框 —— 全部由代码生成 */
-  palettes: [
-    ['#ffe3ee', '#e9dcff'], ['#fff1d6', '#ffd9e6'], ['#dff6ec', '#dce9ff'], ['#e6e0ff', '#ffe0f0'],
-    ['#ffeedd', '#fff8d6'], ['#dcefff', '#efe2ff'], ['#ffe2e2', '#fff0d9'], ['#e4f7f0', '#fff3dc'],
-    ['#f6e3ff', '#ffe6ea'], ['#e8f1ff', '#e3fbf2'], ['#fff0f5', '#f0e6ff'], ['#fdf2dd', '#e7f0ff']
+  /* 背景：图片在 assets/bg-<n>.jpg；c1 / c2 是配套的卡片点缀色 */
+  backgrounds: [
+    { img: 'bg-1.jpg', zh: '粉色云朵', c1: '#ffd6e6', c2: '#ffe9d6' },
+    { img: 'bg-2.jpg', zh: '春天草地', c1: '#d6f2c4', c2: '#d9efff' },
+    { img: 'bg-3.jpg', zh: '紫色小屋', c1: '#ead9ff', c2: '#ffe0f0' },
+    { img: 'bg-4.jpg', zh: '星月夜空', c1: '#d9dcff', c2: '#efe2ff' }
   ],
-  patterns: ['dots', 'stars', 'clouds', 'waves'],
+
+  /* 边框（代码生成） */
   frames: ['solid', 'stitch', 'double']
 };

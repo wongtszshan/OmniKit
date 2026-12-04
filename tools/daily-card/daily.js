@@ -15,7 +15,8 @@
   const OK = window.OMNIKIT;
   const { i18n } = OK;
   const D = window.DAILY;
-  const ART = window.DAILY_ART;
+  const ASSET = 'assets/';
+  const V = '?v=' + OK.version;
   const t = (key, vars) => i18n.t(key, vars);
   const $ = (sel) => document.querySelector(sel);
 
@@ -72,8 +73,7 @@
   function compose(date, name) {
     const day = dayIndexOf(date);
     const ns = name ? hash(name.trim()) : 0;
-    const pal = pick('palette', D.palettes.length, day, ns);
-    const pat = pick('pattern', D.patterns.length, day, ns);
+    const bg = pick('bg', D.backgrounds.length, day, ns);
     const frame = pick('frame', D.frames.length, day, ns);
     const ch = pick('char', D.characters.length, day, ns);
     const item = pick('item', D.items.length, day, ns);
@@ -97,7 +97,7 @@
     const stars = 3 + Math.floor(r() * 3);
     const number = 1 + Math.floor(r() * 99);
 
-    return { pal, pat, frame, ch, item, color, bless, good: [g1, g2], bad, stars, number };
+    return { bg, frame, ch, item, color, bless, good: [g1, g2], bad, stars, number };
   }
 
   /* ========== 画卡片 ========== */
@@ -114,7 +114,9 @@
   function renderCard() {
     const c = compose(state.date, state.name);
     const d = state.date;
-    const [c1, c2] = D.palettes[c.pal];
+    const bg = D.backgrounds[c.bg];
+    const c1 = bg.c1;
+    const c2 = bg.c2;
     const color = D.colors[c.color];
     const item = D.items[c.item];
     const monthLabel = i18n.lang === 'en'
@@ -124,15 +126,16 @@
       '<span class="dc__star' + (i < c.stars ? ' is-on' : '') + '">★</span>').join('');
 
     $('#card').innerHTML =
-      '<article class="dc dc--' + D.patterns[c.pat] + ' dc--frame-' + D.frames[c.frame] + '" style="--c1:' + c1 + ';--c2:' + c2 + ';--lucky:' + color.hex + '">' +
+      '<article class="dc dc--frame-' + D.frames[c.frame] + '" style="--c1:' + c1 + ';--c2:' + c2 + ';--lucky:' + color.hex + '">' +
         '<header class="dc__head">' +
           '<span class="dc__day">' + String(d.getDate()).padStart(2, '0') + '</span>' +
           '<span class="dc__meta"><b>' + monthLabel + '</b><span>' + weekday(d) + '</span></span>' +
           '<span class="dc__title">' + t('dc.card.title') + '</span>' +
         '</header>' +
         '<div class="dc__art">' +
-          '<div class="dc__char">' + ART.character(D.characters[c.ch].id) + '</div>' +
-          '<div class="dc__item">' + ART.item(item.id) + '</div>' +
+          '<img class="dc__bg" src="' + ASSET + bg.img + V + '" alt="">' +
+          '<img class="dc__char" src="' + ASSET + D.characters[c.ch].img + V + '" alt="' + esc(D.characters[c.ch].zh) + '">' +
+          '<span class="dc__item"><img src="' + ASSET + 'item-' + item.id + '.png' + V + '" alt="' + esc(item.zh) + '"></span>' +
           '<div class="dc__stars" aria-label="' + t('dc.card.luck') + ' ' + c.stars + '/5">' + starHTML + '</div>' +
           (state.name ? '<span class="dc__for">for ' + esc(state.name) + '</span>' : '') +
         '</div>' +
@@ -157,14 +160,12 @@
 
   /* ========== 组合拆解 ========== */
   const NAMES = {
-    dots: '圆点', stars: '星星', clouds: '云朵', waves: '波浪',
     solid: '实线框', stitch: '缝线框', double: '双线框'
   };
 
   function renderBreakdown(c) {
     const rows = [
-      ['dc.layer.bg', c.pal, D.palettes.length, '<i class="dc-mini" style="background:linear-gradient(135deg,' + D.palettes[c.pal][0] + ',' + D.palettes[c.pal][1] + ')"></i>'],
-      ['dc.layer.pattern', c.pat, D.patterns.length, NAMES[D.patterns[c.pat]]],
+      ['dc.layer.bg', c.bg, D.backgrounds.length, D.backgrounds[c.bg].zh],
       ['dc.layer.frame', c.frame, D.frames.length, NAMES[D.frames[c.frame]]],
       ['dc.layer.char', c.ch, D.characters.length, D.characters[c.ch].zh],
       ['dc.layer.item', c.item, D.items.length, D.items[c.item].zh],
@@ -179,7 +180,7 @@
       '<span class="dc-count">' + (r[1] + 1) + ' / ' + r[2] + '</span></li>'
     ).join('');
 
-    const visual = D.palettes.length * D.patterns.length * D.frames.length * D.characters.length * D.items.length;
+    const visual = D.backgrounds.length * D.frames.length * D.characters.length * D.items.length;
     const text = D.good.length * D.good.length * D.bad.length * D.bad.length * D.blessing.length * D.colors.length;
     $('#total').textContent = t('dc.total', {
       visual: visual.toLocaleString(),
