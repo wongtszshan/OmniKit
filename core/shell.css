@@ -445,6 +445,60 @@
   color: var(--primary-2);
 }
 
+/* ---------- 首页标签：全部 / 收藏 / 最近 ---------- */
+.home-tabs {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.home-tab .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.home-tab__n {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  font-size: var(--fs-xs);
+  line-height: 20px;
+}
+
+.home-tab.is-on {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary-2), var(--primary));
+  box-shadow: 0 8px 18px -10px var(--primary);
+}
+
+.home-tab.is-on .home-tab__n {
+  background: rgba(255, 255, 255, 0.25);
+}
+
 /* ---------- 页脚 ---------- */
 .footer {
   padding: clamp(36px, 4vw, 60px) 0 clamp(28px, 3vw, 40px);

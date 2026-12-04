@@ -31,8 +31,11 @@
     q: '',
     favs: store.get('favs', []),
     recent: store.get('recent', []),
-    heroOn: store.get('heroOn', true)
+    heroOn: store.get('heroOn', true),
+    homeTab: null // 首页标签：all / favorites / recent，启动时决定
   };
+  // 首页默认标签：有收藏就先显示收藏，没有就显示全部
+  state.homeTab = state.favs.some((id) => TOOLS.some((t) => t.id === id)) ? 'favorites' : 'all';
 
   const toolById = (id) => TOOLS.find((t) => t.id === id);
   const isFav = (id) => state.favs.indexOf(id) >= 0;
@@ -186,6 +189,42 @@
     }
   }
 
+  /* ========== 首页工具区：全部 / 收藏 / 最近 三个标签，同一块位置只显示一组 ========== */
+  function homeToolsHTML() {
+    const favList = state.favs.map(toolById).filter(Boolean);
+    const recentList = state.recent.map(toolById).filter(Boolean);
+    const tabs = [
+      { id: 'all', icon: 'grid', label: 'tab.all', n: TOOLS.length },
+      { id: 'favorites', icon: 'heart', label: 'tab.favorites', n: favList.length },
+      { id: 'recent', icon: 'clock', label: 'tab.recent', n: recentList.length }
+    ];
+
+    let body;
+    if (state.homeTab === 'favorites') {
+      body = favList.length ? gridHTML(favList) : emptyHTML('empty.favorites', 'heart');
+    } else if (state.homeTab === 'recent') {
+      body = recentList.length ? gridHTML(recentList) : emptyHTML('empty.recent', 'clock');
+    } else {
+      const list = TOOLS.filter((t) => state.cat === 'all' || t.category === state.cat);
+      // 工具多于 6 个时才显示分类小标签，工具少时没必要
+      body = (CATS.length > 1 && TOOLS.length > 6 ? chipsHTML() : '') + gridHTML(list);
+    }
+
+    return (
+      '<section class="section" id="allTools">' +
+        '<div class="home-tabs" role="tablist">' +
+        tabs.map((tab) =>
+          '<button class="home-tab' + (state.homeTab === tab.id ? ' is-on' : '') + '" type="button" role="tab" ' +
+            'aria-selected="' + (state.homeTab === tab.id) + '" data-home-tab="' + tab.id + '">' +
+            icon(tab.icon) + '<span>' + i18n.t(tab.label) + '</span>' +
+            '<span class="home-tab__n">' + tab.n + '</span>' +
+          '</button>'
+        ).join('') +
+        '</div>' + body +
+      '</section>'
+    );
+  }
+
   /* ========== 主渲染 ========== */
   function render() {
     let html = '';
@@ -210,25 +249,7 @@
         '</section>';
     } else {
       if (state.heroOn) html += heroHTML();
-
-      const favList = state.favs.map(toolById).filter(Boolean);
-      if (favList.length) {
-        html += '<section class="section">' +
-          headHTML({ title: 'sec.favorites', icon: 'heart', tone: 'section__icon--pink', more: '#favorites' }) +
-          gridHTML(favList.slice(0, 5)) + '</section>';
-      }
-
-      const recentList = state.recent.map(toolById).filter(Boolean);
-      if (recentList.length) {
-        html += '<section class="section">' +
-          headHTML({ title: 'sec.recent', icon: 'clock', tone: 'section__icon--purple' }) +
-          gridHTML(recentList.slice(0, 5)) + '</section>';
-      }
-
-      const list = TOOLS.filter((t) => state.cat === 'all' || t.category === state.cat);
-      html += '<section class="section" id="allTools">' +
-        headHTML({ title: 'sec.all', icon: 'star', more: '#all' }) +
-        chipsHTML() + gridHTML(list) + '</section>';
+      html += homeToolsHTML();
     }
 
     app.innerHTML = html;
@@ -381,6 +402,11 @@
     if ((el = t.closest('[data-open]'))) {
       addRecent(el.dataset.open);
       return; // 交给链接本身跳转
+    }
+    if ((el = t.closest('[data-home-tab]'))) {
+      state.homeTab = el.dataset.homeTab;
+      render();
+      return;
     }
     if ((el = t.closest('[data-cat]'))) {
       state.cat = el.dataset.cat;
