@@ -9,15 +9,15 @@
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="OmniKit">
-  <link rel="stylesheet" href="../../core/theme.css?v=0.4.1">
-  <link rel="stylesheet" href="../../core/ui.css?v=0.4.1">
-  <link rel="stylesheet" href="../../core/tool.css?v=0.4.1">
-  <link rel="stylesheet" href="daily.css?v=0.4.1">
-  <script src="../../core/core.js?v=0.4.1"></script>
-  <script src="../../core/tool.js?v=0.4.1" defer></script>
-  <script src="i18n.js?v=0.4.1"></script>
-  <script src="data.js?v=0.4.1"></script>
-  <script src="daily.js?v=0.4.1" defer></script>
+  <link rel="stylesheet" href="../../core/theme.css?v=0.4.2">
+  <link rel="stylesheet" href="../../core/ui.css?v=0.4.2">
+  <link rel="stylesheet" href="../../core/tool.css?v=0.4.2">
+  <link rel="stylesheet" href="daily.css?v=0.4.2">
+  <script src="../../core/core.js?v=0.4.2"></script>
+  <script src="../../core/tool.js?v=0.4.2" defer></script>
+  <script src="i18n.js?v=0.4.2"></script>
+  <script src="data.js?v=0.4.2"></script>
+  <script src="daily.js?v=0.4.2" defer></script>
 </head>
 <body>
 
@@ -38,38 +38,18 @@
   </header>
 
   <main class="container tool-main">
-    <div class="dc-page">
-
-      <!-- 卡片 -->
-      <section class="dc-stage">
-        <div class="dc-nav">
-          <button class="icon-btn" type="button" id="prevDay" data-i18n-aria="dc.prev" aria-label="前一天"><span data-icon="back"></span></button>
-          <button class="btn btn--soft btn--sm" type="button" id="todayBtn" data-i18n="dc.today">今天</button>
-          <button class="icon-btn" type="button" id="nextDay" data-i18n-aria="dc.next" aria-label="后一天"><span data-icon="arrow"></span></button>
-        </div>
-        <div id="card"></div>
-      </section>
-
-      <!-- 设置与拆解 -->
-      <div class="dc-side">
-        <section class="panel">
-          <label class="dc-name">
-            <span data-i18n="dc.nameLabel">输入名字（可选，不会保存）</span>
-            <input type="text" id="nameInput" maxlength="20" autocomplete="off" data-i18n-placeholder="dc.namePlaceholder">
-          </label>
-          <button class="btn btn--primary btn--block" type="button" id="randomBtn">
-            <span data-icon="star"></span><span data-i18n="dc.random">随便看看</span>
-          </button>
-        </section>
-
-        <section class="panel">
-          <h2 class="panel__title" data-i18n="dc.breakdown">这张卡是怎么组合出来的</h2>
-          <p class="dc-sub" data-i18n="dc.breakdownSub">每一层都按日期轮流挑选，一轮用完才会重复</p>
-          <ul class="dc-layers" id="layers"></ul>
-          <p class="dc-total" id="total"></p>
-        </section>
+    <section class="dc-page">
+      <!-- 卡片：直接画在 canvas 上，看到的就是保存出来的图片（1080 × 1350） -->
+      <canvas class="dc-canvas" id="card" width="1080" height="1350" role="img" data-i18n-aria="dc.name" aria-label="吉日小签"></canvas>
+      <div class="dc-actions">
+        <button class="btn btn--soft" type="button" id="copyBtn">
+          <span data-icon="copy"></span><span data-i18n="dc.copy">复制图片</span>
+        </button>
+        <button class="btn btn--primary" type="button" id="downloadBtn">
+          <span data-icon="download"></span><span data-i18n="dc.download">下载图片</span>
+        </button>
       </div>
-    </div>
+    </section>
   </main>
 
 </body>

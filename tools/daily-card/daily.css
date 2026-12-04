@@ -1,355 +1,40 @@
 /* ============================================================
    吉日小签
+   卡片本身画在 canvas 上（见 daily.js），这里只管摆放
    ============================================================ */
 
 .dc-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-  gap: var(--gap);
-  align-items: start;
-}
-
-.dc-stage {
-  display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 18px;
+  padding-bottom: 24px;
 }
 
-.dc-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* canvas 实际是 1080 × 1350，显示时按宽度缩小，比例 4:5 不变 */
+.dc-canvas {
+  display: block;
+  /* 电脑上大一点，但整张卡 + 按钮要能一屏看完 */
+  width: min(100%, 480px, (100svh - 240px) * 0.8);
+  min-width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  box-shadow: 0 24px 50px -28px rgba(120, 50, 120, 0.55);
 }
 
-.dc-nav .btn.is-today {
-  background: var(--primary);
-  color: #fff;
-}
-
-.dc-demo {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-
-#card {
-  width: min(100%, 420px);
-}
-
-/* ---------- 卡片：4:5 竖版 ---------- */
-.dc {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-  border-radius: 28px;
-  background: #fffaf7;
-  color: #3b1d4a;
-  box-shadow: 0 24px 50px -24px rgba(120, 50, 120, 0.45);
-  overflow: hidden;
-  font-size: 14px;
-}
-
-/* 边框三种 */
-.dc--frame-solid { box-shadow: inset 0 0 0 6px var(--c1), 0 24px 50px -24px rgba(120, 50, 120, 0.45); }
-.dc--frame-stitch::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 2px dashed color-mix(in srgb, var(--lucky) 70%, #fff);
-  border-radius: 22px;
-  pointer-events: none;
-}
-.dc--frame-double { box-shadow: inset 0 0 0 4px var(--c2), inset 0 0 0 9px #fff, inset 0 0 0 11px var(--c1), 0 24px 50px -24px rgba(120, 50, 120, 0.45); }
-
-.dc__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 6px 12px;
-}
-
-.dc__day {
-  font-size: 44px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.dc__meta {
+.dc-actions {
   display: grid;
-  font-size: 12px;
-  line-height: 1.35;
-  color: #7a5a8a;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 480px);
 }
 
-.dc__meta b {
-  color: #3b1d4a;
-  font-size: 13px;
+.dc-actions .btn {
+  min-height: var(--tap);
 }
 
-.dc__title {
-  margin-left: auto;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--lucky);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-}
-
-/* 插画区：3:2，跟背景图 1200 × 800 一致；角色在中间，幸运物在右下 */
-.dc__art {
-  position: relative;
+/* 英文按钮字比较长：图标不要被挤扁 */
+.dc-actions .btn [data-icon] {
+  display: inline-flex;
   flex: none;
-  aspect-ratio: 3 / 2;
-  border-radius: 20px;
-  background: var(--c1);
-  overflow: hidden;
-}
-
-.dc__bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 角色图 800 × 800：画面高度的 108%，底边稍微超出，让脚踩在地面上 */
-.dc__char {
-  position: absolute;
-  left: 46%;
-  bottom: -4%;
-  height: 108%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 8px 10px rgba(90, 30, 80, 0.18));
-}
-
-.dc__item {
-  position: absolute;
-  right: 5%;
-  bottom: 8%;
-  display: grid;
-  place-items: center;
-  width: 25%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 8px 16px -8px rgba(90, 30, 80, 0.35);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.dc__item img {
-  width: 100%;
-  height: 100%;
-}
-
-.dc__stars {
-  position: absolute;
-  left: 12px;
-  top: 10px;
-  display: flex;
-  gap: 2px;
-  font-size: 16px;
-}
-
-.dc__star {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.dc__star.is-on {
-  color: #ffc53d;
-  text-shadow: 0 1px 2px rgba(180, 100, 0, 0.3);
-}
-
-.dc__for {
-  position: absolute;
-  right: 12px;
-  top: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.dc__body {
-  display: grid;
-  gap: 8px;
-  padding: 12px 6px 0;
-}
-
-.dc__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.dc__label {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  color: #fff;
-  font-weight: 900;
-  font-size: 13px;
-}
-
-.dc__label--good { background: #f0577f; }
-.dc__label--bad { background: #8d78c7; }
-
-.dc__chip {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c1) 70%, #fff);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.dc__info {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1.5px dashed color-mix(in srgb, var(--c2) 80%, #ccc);
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.dc__info span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.dc__info small {
-  flex-basis: 100%;
-  color: #9a7aa8;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.dc__swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--lucky);
-  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.08);
-}
-
-.dc__bless {
-  margin: 2px 0 0;
-  color: #7a5a8a;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.dc__foot {
-  padding-top: 6px;
-  color: #c3a9cf;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-align: center;
-}
-
-/* ---------- 右栏 ---------- */
-.dc-side {
-  display: grid;
-  gap: var(--gap);
-}
-
-.dc-name {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.dc-name input {
-  height: var(--tap);
-  padding: 0 14px;
-  border-radius: var(--r-sm);
-  border: 1.5px solid var(--border);
-  background: var(--surface-solid);
-  font-size: var(--fs-body);
-}
-
-.dc-name input:focus {
-  outline: none;
-  border-color: var(--primary-2);
-}
-
-.dc-sub {
-  margin: -6px 0 12px;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-}
-
-.dc-layers {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dc-layers li {
-  display: grid;
-  grid-template-columns: 5em minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--r-sm);
-  background: var(--surface-sunk);
-  font-size: var(--fs-xs);
-}
-
-.dc-layer {
-  color: var(--text-2);
-  font-weight: 700;
-}
-
-.dc-pick {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dc-count {
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.dc-mini {
-  display: inline-block;
-  width: 40px;
-  height: 14px;
-  border-radius: 7px;
-  vertical-align: middle;
-}
-
-.dc-total {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--star) 20%, transparent);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-@media (max-width: 860px) {
-  .dc-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
