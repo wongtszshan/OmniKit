@@ -92,7 +92,7 @@ window.OMNIKIT.tools = [
     path: 'tools/daily-card/',
     category: 'fun',
     color: 'sky',
-    iconWide: 'icons/wide/daily-card.png',
+    iconWide: 'icons/wide/daily-card.png?v=2',
     iconCompact: 'icons/compact/daily-card.png',
     glyph: 'star',
     status: 'ready',
