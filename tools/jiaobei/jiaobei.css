@@ -57,31 +57,6 @@
   object-fit: cover;
 }
 
-/* 牌匾上的字：由网页叠上去，所以能跟着切换中英文 */
-.jb__plaque {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 12%;
-  transform: translate(-50%, -50%);
-  color: #a3405f;
-  font-size: clamp(18px, 3.4vw, 34px);
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  pointer-events: none;
-}
-
-/* 还没有场景插画时，用一块小牌子代替 */
-.jb__stage:not(.has-scene) .jb__plaque {
-  padding: 6px 22px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: var(--shadow-sm);
-  font-size: clamp(16px, 2.4vw, 24px);
-}
-
 .jb__hint {
   position: absolute;
   z-index: 3;

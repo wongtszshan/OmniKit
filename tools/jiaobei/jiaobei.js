@@ -555,13 +555,15 @@ function resize() {
   const h = stage.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // 镜头：俯角 38°，看向托盘中心稍后方，让托盘落在画面中下部，上方留给牌楼
-  // （场景插画模板就是按这个镜头算出来的，改这里要同时改模板）
-  const ELEV = 38 * Math.PI / 180;
-  const DIST = camera.aspect < 1.1 ? 10 : 8;
-  const LOOK_Z = -0.5;
-  camera.position.set(0, DIST * Math.sin(ELEV), DIST * Math.cos(ELEV) + LOOK_Z);
-  camera.lookAt(0, 0, LOOK_Z);
+  // 镜头：按场景插画里托盘的位置量出来的（手机、电脑两张插画各一套）
+  // 换场景插画、托盘位置变了时，要重新量这几个数
+  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const cam = mobile
+    ? { elev: 28, dist: 10.8, lookZ: -1.05, x: -0.14 }   // scene-mobile.png 1170 × 819
+    : { elev: 30, dist: 9.8, lookZ: -0.6, x: -0.07 };    // scene-desktop.png 2000 × 1500
+  const e = cam.elev * Math.PI / 180;
+  camera.position.set(cam.x, cam.dist * Math.sin(e), cam.dist * Math.cos(e) + cam.lookZ);
+  camera.lookAt(cam.x, 0, cam.lookZ);
   camera.updateProjectionMatrix();
   render();
 }
