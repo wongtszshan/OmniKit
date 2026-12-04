@@ -85,16 +85,15 @@
       ? '<a class="card__link" href="' + escapeHTML(tool.path) + '" data-open="' + tool.id + '" aria-label="' + name + '"></a>'
       : '<button class="card__link" type="button" data-soon="' + tool.id + '" aria-label="' + name + '"></button>';
 
-    const go = ready
-      ? '<span class="card__arrow">' + icon('arrow') + '</span>'
-      : '<span class="card__arrow">' + icon('arrow') + '</span><span class="card__badge">' + i18n.t('badge.soon') + '</span>';
+    const go = '<span class="card__arrow">' + icon('arrow') + '</span>';
+    const badge = ready ? '' : '<span class="card__badge">' + i18n.t('badge.soon') + '</span>';
 
     return (
       '<article class="card card--' + color + (ready ? '' : ' card--soon') + '">' +
         link +
         '<div class="card__text"><h3 class="card__title">' + name + '</h3><p class="card__desc">' + desc + '</p></div>' +
         '<div class="card__go">' + go + '</div>' +
-        '<div class="card__art">' + art + '</div>' +
+        '<div class="card__art">' + art + '</div>' + badge +
         '<button class="card__fav" type="button" data-fav="' + tool.id + '" aria-pressed="' + fav + '" ' +
           'aria-label="' + i18n.t(fav ? 'a11y.unfav' : 'a11y.fav') + '"><span>' + icon('heart') + '</span></button>' +
       '</article>'
