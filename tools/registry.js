@@ -52,7 +52,7 @@ window.OMNIKIT.tools = [
     iconWide: 'icons/wide/image-stitch.png',
     iconCompact: 'icons/compact/image-stitch.png',
     glyph: 'stitch',
-    status: 'soon',
+    status: 'ready',
     name: { zh: '图片拼接', en: 'Image Stitching' },
     desc: { zh: '把多张图片拼成一张长图或网格图。', en: 'Combine multiple images into one long image or grid.' },
     tags: ['拼图', '长图', '拼接', 'collage', 'merge', 'stitch']

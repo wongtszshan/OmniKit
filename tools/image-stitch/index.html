@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <title>图片拼接 · OmniKit</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../core/theme.css?v=3">
+  <link rel="stylesheet" href="../../core/ui.css?v=3">
+  <link rel="stylesheet" href="../../core/tool.css?v=3">
+  <link rel="stylesheet" href="stitch.css?v=1">
+  <script src="../../core/core.js?v=3"></script>
+  <script src="../../core/tool.js?v=3" defer></script>
+  <script src="../../vendor/sortable-1.15.7.min.js" defer></script>
+  <script src="i18n.js?v=1"></script>
+  <script src="stitch.js?v=1" defer></script>
+</head>
+<body>
+
+  <!-- ==================== 顶部栏 ==================== -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title"><span data-i18n="st.name">图片拼接</span></h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="stitch">
+
+      <!-- ========== 左栏：图片、排列方式、调整 ========== -->
+      <div class="stitch__left">
+
+        <!-- ① 图片 -->
+        <section class="panel panel--images" aria-labelledby="hImages">
+          <div class="panel__head">
+            <h2 class="panel__title" id="hImages"><span class="step">1</span><span data-i18n="st.images">图片</span></h2>
+            <span class="panel__meta" id="imgCount"></span>
+          </div>
+
+          <label class="drop" id="dropZone">
+            <input type="file" id="fileInput" accept="image/*" multiple class="sr-only">
+            <span class="drop__icon" data-icon="image"></span>
+            <span class="drop__main" data-i18n="st.drop.main">拖入图片，或点这里选择</span>
+            <span class="drop__sub" data-i18n="st.drop.sub">也可以直接按 Ctrl+V 粘贴截图</span>
+          </label>
+
+          <ul class="thumbs" id="thumbs" aria-live="polite"></ul>
+
+          <div class="row-actions" id="listActions" hidden>
+            <button class="btn btn--soft btn--sm" type="button" id="btnReverse">
+              <span data-icon="convert"></span><span data-i18n="st.reverse">倒序</span>
+            </button>
+            <button class="btn btn--soft btn--sm" type="button" id="btnClear">
+              <span data-icon="close"></span><span data-i18n="st.clear">清空</span>
+            </button>
+            <span class="hint" data-i18n="st.dragHint">拖动缩略图可调整顺序</span>
+          </div>
+        </section>
+
+        <!-- ② 排列方式 -->
+        <section class="panel panel--mode" aria-labelledby="hMode">
+          <h2 class="panel__title" id="hMode"><span class="step">2</span><span data-i18n="st.layout">排列方式</span></h2>
+          <div class="mode-picker" role="radiogroup" aria-labelledby="hMode">
+            <button type="button" role="radio" data-layout="horizontal">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="6" height="12" rx="1.5"/><rect x="9" y="6" width="6" height="12" rx="1.5"/><rect x="16" y="6" width="6" height="12" rx="1.5"/></svg>
+              <span data-i18n="st.horizontal">横排</span>
+            </button>
+            <button type="button" role="radio" data-layout="vertical">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="6" rx="1.5"/><rect x="6" y="9" width="12" height="6" rx="1.5"/><rect x="6" y="16" width="12" height="6" rx="1.5"/></svg>
+              <span data-i18n="st.vertical">竖排</span>
+            </button>
+            <button type="button" role="radio" data-layout="grid">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="6" height="6" rx="1.5"/><rect x="9" y="5" width="6" height="6" rx="1.5"/><rect x="16" y="5" width="6" height="6" rx="1.5"/><rect x="2" y="13" width="6" height="6" rx="1.5"/><rect x="9" y="13" width="6" height="6" rx="1.5"/><rect x="16" y="13" width="6" height="6" rx="1.5"/></svg>
+              <span data-i18n="st.grid">网格</span>
+            </button>
+          </div>
+
+          <div class="field field--compact" id="colsField">
+            <span class="field__label" data-i18n="st.cols">列数</span>
+            <div class="segmented" id="colsSeg">
+              <button type="button" data-cols="2">2</button>
+              <button type="button" data-cols="3">3</button>
+              <button type="button" data-cols="4">4</button>
+              <button type="button" data-cols="5">5</button>
+              <button type="button" data-cols="6">6</button>
+            </div>
+          </div>
+
+          <div class="field field--compact" id="fitField">
+            <span class="field__label" data-i18n="st.fit">每格显示方式</span>
+            <div class="segmented" id="fitSeg">
+              <button type="button" data-fit="contain" data-i18n="st.fit.contain">完整显示</button>
+              <button type="button" data-fit="cover" data-i18n="st.fit.cover">裁剪填满</button>
+            </div>
+          </div>
+
+          <div class="field field--compact field--row" id="unifyField">
+            <span class="field__label" id="unifyLabel" data-i18n="st.unify.h">统一高度</span>
+            <button class="switch" type="button" role="switch" id="unifySwitch" aria-labelledby="unifyLabel" aria-checked="true"></button>
+          </div>
+        </section>
+
+        <!-- ③ 调整 -->
+        <section class="panel panel--adjust" aria-labelledby="hAdjust">
+          <h2 class="panel__title" id="hAdjust"><span class="step">3</span><span data-i18n="st.adjust">调整</span></h2>
+
+          <div class="slider">
+            <label for="gapRange" data-i18n="st.gap">间距</label>
+            <input type="range" id="gapRange" min="0" max="120" step="1">
+            <output for="gapRange" id="gapOut"></output>
+          </div>
+          <div class="slider">
+            <label for="padRange" data-i18n="st.pad">外边距</label>
+            <input type="range" id="padRange" min="0" max="200" step="1">
+            <output for="padRange" id="padOut"></output>
+          </div>
+          <div class="slider">
+            <label for="radiusRange" data-i18n="st.radius">圆角</label>
+            <input type="range" id="radiusRange" min="0" max="120" step="1">
+            <output for="radiusRange" id="radiusOut"></output>
+          </div>
+
+          <div class="field field--compact">
+            <span class="field__label" data-i18n="st.bg">背景色</span>
+            <div class="swatches" id="bgSwatches">
+              <button type="button" class="swatch" data-bg="#ffffff" style="--c:#ffffff" data-i18n-aria="st.bg.white" aria-label="白色"></button>
+              <button type="button" class="swatch" data-bg="#000000" style="--c:#000000" data-i18n-aria="st.bg.black" aria-label="黑色"></button>
+              <button type="button" class="swatch swatch--clear" data-bg="transparent" data-i18n-aria="st.bg.clear" aria-label="透明"></button>
+              <label class="swatch swatch--custom" data-i18n-title="st.bg.custom" title="自定义颜色">
+                <input type="color" id="bgCustom" value="#ffe2ec" class="sr-only">
+                <span data-icon="dropper"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========== 右栏：预览、导出 ========== -->
+      <div class="stitch__right">
+
+        <section class="panel panel--preview" aria-labelledby="hPreview">
+          <div class="panel__head">
+            <h2 class="panel__title" id="hPreview" data-i18n="st.preview">预览</h2>
+            <span class="panel__meta" id="sizeInfo"></span>
+          </div>
+          <div class="preview" id="preview">
+            <div class="preview__empty" id="emptyState">
+              <img src="../../icons/wide/image-stitch.png" alt="" width="240" height="150">
+              <p data-i18n="st.empty">加入两张以上的图片，这里会显示拼好的效果</p>
+            </div>
+            <canvas id="previewCanvas" hidden></canvas>
+          </div>
+          <p class="notice" id="notice" hidden></p>
+        </section>
+
+        <section class="panel panel--export" aria-labelledby="hExport">
+          <h2 class="panel__title" id="hExport"><span class="step">4</span><span data-i18n="st.export">导出</span></h2>
+
+          <div class="field field--compact">
+            <span class="field__label" data-i18n="st.format">格式</span>
+            <div class="segmented" id="formatSeg">
+              <button type="button" data-format="png">PNG</button>
+              <button type="button" data-format="jpeg">JPG</button>
+              <button type="button" data-format="webp">WebP</button>
+            </div>
+          </div>
+
+          <div class="slider" id="qualityField">
+            <label for="qualityRange" data-i18n="st.quality">质量</label>
+            <input type="range" id="qualityRange" min="50" max="100" step="1">
+            <output for="qualityRange" id="qualityOut"></output>
+          </div>
+
+          <div class="field field--compact">
+            <span class="field__label" data-i18n="st.width">输出宽度</span>
+            <div class="segmented" id="widthSeg">
+              <button type="button" data-width="original" data-i18n="st.width.original">原图</button>
+              <button type="button" data-width="1080">1080</button>
+              <button type="button" data-width="2048">2048</button>
+              <button type="button" data-width="custom" data-i18n="st.width.custom">自定义</button>
+            </div>
+            <div class="custom-width" id="customWidthWrap" hidden>
+              <input type="number" id="customWidth" min="100" max="16384" step="1" inputmode="numeric">
+              <span>px</span>
+            </div>
+          </div>
+
+          <div class="export-bar" id="exportBar">
+            <button class="btn btn--ghost" type="button" id="btnCopy">
+              <span data-icon="copy"></span><span data-i18n="st.copy">复制</span>
+            </button>
+            <button class="btn btn--ghost" type="button" id="btnShare" hidden>
+              <span data-icon="share"></span><span data-i18n="st.share">分享</span>
+            </button>
+            <button class="btn btn--primary" type="button" id="btnDownload">
+              <span data-icon="download"></span><span data-i18n="st.download">下载</span>
+            </button>
+          </div>
+          <p class="hint hint--center" data-i18n="st.local">所有处理都在你的浏览器里完成，图片不会上传</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- 拖入图片时的全屏提示 -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay__box">
+      <span data-icon="image"></span>
+      <span data-i18n="st.dropHere">松开鼠标，加入图片</span>
+    </div>
+  </div>
+
+</body>
+</html>
