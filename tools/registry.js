@@ -66,7 +66,7 @@ window.OMNIKIT.tools = [
     iconWide: 'icons/wide/gif-maker.png',
     iconCompact: 'icons/compact/gif-maker.png',
     glyph: 'film',
-    status: 'soon',
+    status: 'ready',
     name: { zh: 'GIF 制作', en: 'GIF Maker' },
     desc: { zh: '截一段视频，做成动图表情包。', en: 'Turn a video clip into an animated GIF.' },
     tags: ['动图', '表情包', 'gif', '视频', 'video', 'sticker']

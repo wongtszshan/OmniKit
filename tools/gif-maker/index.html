@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <title>GIF 制作 · OmniKit</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="OmniKit">
+  <link rel="stylesheet" href="../../core/theme.css?v=7">
+  <link rel="stylesheet" href="../../core/ui.css?v=7">
+  <link rel="stylesheet" href="../../core/tool.css?v=7">
+  <link rel="stylesheet" href="gif.css?v=1">
+  <script src="../../core/core.js?v=7"></script>
+  <script src="../../core/tool.js?v=7" defer></script>
+  <script src="i18n.js?v=1"></script>
+  <script src="gif.js?v=1" defer></script>
+</head>
+<body>
+
+  <!-- ==================== 顶部栏 ==================== -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title"><span data-i18n="gf.name">GIF 制作</span></h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="gif">
+
+      <!-- ========== 左栏：视频、裁切、时间轴 ========== -->
+      <section class="panel panel--video" aria-labelledby="hVideo">
+        <div class="panel__head">
+          <h2 class="panel__title" id="hVideo"><span class="step">1</span><span data-i18n="gf.video">视频</span></h2>
+          <label class="btn btn--soft btn--sm" id="changeBtn" hidden>
+            <input type="file" accept="video/*" class="sr-only" data-video-input>
+            <span data-icon="film"></span><span data-i18n="gf.change">换一个</span>
+          </label>
+        </div>
+
+        <!-- 还没选视频 -->
+        <label class="drop" id="dropZone">
+          <input type="file" accept="video/*" class="sr-only" data-video-input>
+          <span class="drop__icon" data-icon="film"></span>
+          <span class="drop__main" data-i18n="gf.drop.main">拖入视频，或点这里选择</span>
+          <span class="drop__sub" id="dropSub" data-i18n="gf.drop.sub">支持 MP4、WebM、MOV，全部在本地处理</span>
+        </label>
+        <p class="notice notice--error" id="badVideo" data-i18n="gf.badVideo" hidden></p>
+
+        <!-- 已选视频：画面 + 裁切框 -->
+        <div class="stage-wrap" id="stageWrap" hidden>
+          <div class="stage" id="stage">
+            <video id="video" playsinline muted preload="auto"></video>
+            <div class="crop" id="crop">
+              <span class="crop__handle" data-handle="nw"></span>
+              <span class="crop__handle" data-handle="ne"></span>
+              <span class="crop__handle" data-handle="sw"></span>
+              <span class="crop__handle" data-handle="se"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 时间轴 -->
+        <div class="clip" id="clip" hidden>
+          <div class="clip__head">
+            <h3 class="clip__title"><span class="step">2</span><span data-i18n="gf.clip">截取片段</span></h3>
+            <span class="clip__len" id="clipLen"></span>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="timeline__thumbs" id="thumbs"></div>
+            <div class="timeline__dim" id="dimL"></div>
+            <div class="timeline__dim" id="dimR"></div>
+            <div class="timeline__range" id="range">
+              <span class="timeline__handle timeline__handle--start" data-th="start"></span>
+              <span class="timeline__handle timeline__handle--end" data-th="end"></span>
+            </div>
+            <div class="timeline__playhead" id="playhead"></div>
+          </div>
+          <div class="clip__controls">
+            <label class="time-input">
+              <span data-i18n="gf.start">开始</span>
+              <input type="number" id="startInput" min="0" step="0.1" inputmode="decimal">
+            </label>
+            <button class="btn btn--soft btn--sm" type="button" id="playBtn">
+              <span data-icon="play"></span><span id="playLabel" data-i18n="gf.playSel">播放选中段</span>
+            </button>
+            <label class="time-input">
+              <span data-i18n="gf.end">结束</span>
+              <input type="number" id="endInput" min="0" step="0.1" inputmode="decimal">
+            </label>
+          </div>
+          <p class="notice" id="longNotice" hidden></p>
+        </div>
+      </section>
+
+      <!-- ========== 右栏：设置、结果 ========== -->
+      <div class="gif__side">
+        <section class="panel panel--settings" aria-labelledby="hSettings">
+          <h2 class="panel__title" id="hSettings"><span class="step">3</span><span data-i18n="gf.settings">设置</span></h2>
+
+          <div class="opt">
+            <span class="opt__label" data-i18n="gf.ratio">比例</span>
+            <div class="segmented segmented--wrap">
+              <button type="button" data-ratio="original" data-i18n="gf.ratio.original">原始</button>
+              <button type="button" data-ratio="1:1">1:1</button>
+              <button type="button" data-ratio="4:3">4:3</button>
+              <button type="button" data-ratio="16:9">16:9</button>
+              <button type="button" data-ratio="9:16">9:16</button>
+              <button type="button" data-ratio="free" data-i18n="gf.ratio.free">自由</button>
+            </div>
+          </div>
+
+          <div class="opt">
+            <span class="opt__label" data-i18n="gf.width">宽度</span>
+            <div class="segmented">
+              <button type="button" data-width="240">240</button>
+              <button type="button" data-width="320">320</button>
+              <button type="button" data-width="480">480</button>
+              <button type="button" data-width="custom" data-i18n="gf.custom">自定义</button>
+            </div>
+            <div class="custom-width" id="customWidthWrap" hidden>
+              <input type="number" id="customWidth" min="60" max="1200" step="1" inputmode="numeric">
+              <span>px</span>
+            </div>
+          </div>
+
+          <div class="opt">
+            <span class="opt__label" data-i18n="gf.speed">速度</span>
+            <div class="segmented">
+              <button type="button" data-speed="0.5">0.5×</button>
+              <button type="button" data-speed="1">1×</button>
+              <button type="button" data-speed="1.5">1.5×</button>
+              <button type="button" data-speed="2">2×</button>
+            </div>
+          </div>
+
+          <div class="opt-row">
+            <div class="opt">
+              <span class="opt__label" data-i18n="gf.smooth">流畅度</span>
+              <div class="segmented">
+                <button type="button" data-smooth="standard" data-i18n="gf.smooth.standard">标准</button>
+                <button type="button" data-smooth="smooth" data-i18n="gf.smooth.smooth">流畅</button>
+              </div>
+            </div>
+            <div class="opt">
+              <span class="opt__label" data-i18n="gf.loop">循环</span>
+              <div class="segmented">
+                <button type="button" data-loop="forever" data-i18n="gf.loop.forever">无限</button>
+                <button type="button" data-loop="once" data-i18n="gf.loop.once">一次</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="opt">
+            <span class="opt__label" data-i18n="gf.quality">画质</span>
+            <div class="segmented">
+              <button type="button" data-quality="small" data-i18n="gf.quality.small">省空间</button>
+              <button type="button" data-quality="standard" data-i18n="gf.quality.standard">标准</button>
+              <button type="button" data-quality="high" data-i18n="gf.quality.high">高清</button>
+            </div>
+          </div>
+
+          <p class="estimate" id="estimate" hidden></p>
+
+          <button class="btn btn--primary btn--block desk-gen" type="button" id="genBtn" disabled>
+            <span data-icon="film"></span><span data-i18n="gf.generate">生成 GIF</span>
+          </button>
+        </section>
+
+        <section class="panel panel--result" aria-labelledby="hResult">
+          <div class="panel__head">
+            <h2 class="panel__title" id="hResult"><span class="step">4</span><span data-i18n="gf.result">结果</span></h2>
+            <span class="panel__meta" id="resultSize"></span>
+          </div>
+
+          <div class="progress" id="progress" hidden>
+            <div class="progress__bar"><i id="progressFill"></i></div>
+            <p class="progress__text" id="progressText"></p>
+          </div>
+
+          <div class="result" id="result">
+            <p class="result__empty" id="resultEmpty" data-i18n="gf.resultEmpty">设置好以后，点「生成 GIF」</p>
+            <img id="resultImg" alt="" hidden>
+          </div>
+          <p class="notice" id="staleNotice" data-i18n="gf.stale" hidden></p>
+
+          <button class="btn btn--ghost btn--block desk-save" type="button" id="saveBtn" hidden>
+            <span data-icon="download"></span><span id="saveLabel" data-i18n="gf.download">下载</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- 手机底部操作按钮：生成 → 保存到相册 -->
+  <div class="action-bar" id="actionBar" hidden>
+    <button class="btn btn--primary btn--block" type="button" id="mobileAction"></button>
+  </div>
+
+  <!-- 拖入视频时的全屏提示 -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay__box">
+      <span data-icon="film"></span>
+      <span data-i18n="gf.dropHere">松开鼠标，打开视频</span>
+    </div>
+  </div>
+
+</body>
+</html>
