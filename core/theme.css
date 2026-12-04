@@ -1,0 +1,118 @@
+/* ============================================================
+   OmniKit 主题变量
+   想换整体风格（配色、圆角、阴影、字体），只改这个文件。
+   ============================================================ */
+
+:root {
+  /* ---------- 字体：系统黑体 ---------- */
+  --font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI",
+    "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+
+  /* ---------- 字号：随屏幕自适应 ---------- */
+  --fs-xs: clamp(12px, 0.7rem + 0.1vw, 13px);
+  --fs-sm: clamp(13px, 0.78rem + 0.15vw, 15px);
+  --fs-body: clamp(15px, 0.88rem + 0.2vw, 17px);
+  --fs-card: clamp(17px, 0.95rem + 0.35vw, 21px);
+  --fs-h2: clamp(19px, 1rem + 0.55vw, 25px);
+  --fs-h1: clamp(26px, 1.2rem + 1.7vw, 46px);
+
+  /* ---------- 圆角 ---------- */
+  --r-xl: clamp(22px, 2vw, 32px);
+  --r-lg: clamp(18px, 1.5vw, 26px);
+  --r-md: 16px;
+  --r-sm: 12px;
+  --r-pill: 999px;
+
+  /* ---------- 间距与尺寸 ---------- */
+  --gap: clamp(12px, 1.3vw, 20px);
+  --pad-page: clamp(14px, 2.6vw, 40px);
+  --maxw: 1440px;
+  --header-h: clamp(58px, 4.6vw, 72px);
+  --tap: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- 浅色配色 ---------- */
+  --bg: #fbf2f8;
+  --bg-glow-1: rgba(255, 182, 214, 0.55);
+  --bg-glow-2: rgba(196, 176, 255, 0.5);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-solid: #ffffff;
+  --surface-sunk: rgba(244, 233, 250, 0.85);
+  --border: rgba(122, 78, 168, 0.12);
+
+  --text: #3b1d5e;
+  --text-2: #6e5a8c;
+  --text-3: #9d8bb6;
+
+  --primary: #f0577f;
+  --primary-2: #ff86a6;
+  --primary-soft: #ffe2ec;
+  --primary-ink: #d23b66;
+  --accent: #8d68ee;
+  --accent-soft: #ede4ff;
+  --star: #ffc53d;
+
+  --shadow-sm: 0 2px 8px rgba(130, 70, 170, 0.08);
+  --shadow: 0 12px 30px -12px rgba(150, 70, 170, 0.32);
+  --shadow-lg: 0 24px 50px -18px rgba(150, 70, 170, 0.4);
+  --ring: 0 0 0 3px rgba(240, 87, 127, 0.35);
+
+  /* ---------- 工具卡片配色 ---------- */
+  --card-pink: linear-gradient(140deg, #ffa3c3 0%, #f4719c 100%);
+  --card-purple: linear-gradient(140deg, #c7a6fc 0%, #9a72ee 100%);
+  --card-mint: linear-gradient(140deg, #7edcb3 0%, #36b386 100%);
+  --card-peach: linear-gradient(140deg, #ffc27e 0%, #f5924a 100%);
+  --card-sky: linear-gradient(140deg, #99c9ff 0%, #5a98ee 100%);
+  --card-ink: #ffffff;
+  --card-shade: rgba(90, 30, 90, 0.22);
+
+  /* 横幅 */
+  --hero-bg: linear-gradient(115deg, #ffd3e6 0%, #f4d4f7 45%, #dccdfd 100%);
+
+  color-scheme: light;
+}
+
+/* 英文界面优先用西文字体 */
+:root:lang(en) {
+  --font: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 深色配色 ---------- */
+:root[data-theme="dark"] {
+  --bg: #161126;
+  --bg-glow-1: rgba(214, 74, 140, 0.22);
+  --bg-glow-2: rgba(120, 90, 230, 0.25);
+  --surface: rgba(39, 30, 64, 0.82);
+  --surface-solid: #251c3d;
+  --surface-sunk: rgba(52, 40, 84, 0.85);
+  --border: rgba(206, 180, 255, 0.14);
+
+  --text: #f4ecff;
+  --text-2: #c8b9e2;
+  --text-3: #9887b5;
+
+  --primary: #ff6f95;
+  --primary-2: #ff8fac;
+  --primary-soft: rgba(255, 111, 149, 0.16);
+  --primary-ink: #ff9ab5;
+  --accent: #a98cff;
+  --accent-soft: rgba(169, 140, 255, 0.16);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
+
+  --card-pink: linear-gradient(140deg, #e0709a 0%, #b8416f 100%);
+  --card-purple: linear-gradient(140deg, #9d7ee6 0%, #6c48c4 100%);
+  --card-mint: linear-gradient(140deg, #4fb68d 0%, #237e5f 100%);
+  --card-peach: linear-gradient(140deg, #e79b56 0%, #b9662a 100%);
+  --card-sky: linear-gradient(140deg, #6b9fe0 0%, #3a68b8 100%);
+  --card-shade: rgba(0, 0, 0, 0.3);
+
+  --hero-bg: linear-gradient(115deg, #4a2347 0%, #3a2656 50%, #2c2560 100%);
+
+  color-scheme: dark;
+}

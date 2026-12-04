@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <meta name="description" content="OmniKit — 日常在线小工具合集">
+  <title>OmniKit</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="core/theme.css">
+  <link rel="stylesheet" href="core/ui.css">
+  <link rel="stylesheet" href="core/shell.css">
+  <!-- core.js 不加 defer：尽早应用深浅色，避免闪烁 -->
+  <script src="core/core.js"></script>
+  <script src="tools/registry.js" defer></script>
+  <script src="core/shell.js" defer></script>
+</head>
+<body>
+
+  <!-- ==================== 顶部栏 ==================== -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="brand" href="#home" data-route="home">
+          <img class="brand__logo" src="assets/logo.svg" alt="" id="brandLogo">
+          <span data-i18n="brand">OmniKit</span>
+        </a>
+
+        <nav class="nav" aria-label="main">
+          <a class="nav__link" href="#home" data-route="home" data-i18n="nav.home">首页</a>
+          <a class="nav__link" href="#all" data-route="all" data-i18n="nav.all">全部工具</a>
+          <div class="nav__drop">
+            <button class="nav__link" type="button" id="catBtn" aria-expanded="false" aria-haspopup="true">
+              <span data-i18n="nav.categories">分类</span>
+              <span data-icon="chevron"></span>
+            </button>
+            <div class="menu" id="catMenu" role="menu"></div>
+          </div>
+          <a class="nav__link nav__link--extra" href="#favorites" data-route="favorites" data-i18n="nav.favorites">收藏</a>
+        </nav>
+
+        <label class="search" id="deskSearch">
+          <span class="sr-only" data-i18n="a11y.search">搜索</span>
+          <span class="search__icon" data-icon="search"></span>
+          <input type="search" id="searchInput" autocomplete="off" spellcheck="false"
+                 data-i18n-placeholder="search.placeholder" placeholder="搜索工具">
+          <kbd class="search__kbd">/</kbd>
+          <button class="search__clear" type="button" data-clear-search data-i18n-aria="a11y.close" aria-label="关闭">
+            <span data-icon="close"></span>
+          </button>
+        </label>
+
+        <div class="topbar__actions">
+          <button class="icon-btn mobile-only" type="button" id="mSearchBtn"
+                  data-i18n-aria="a11y.search" aria-label="搜索" aria-controls="mobileSearch" aria-expanded="false">
+            <span data-icon="search"></span>
+          </button>
+          <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+            <span data-lang="zh">中</span><span data-lang="en">EN</span>
+          </button>
+          <a class="icon-btn icon-btn--pink desk-only" href="#favorites" data-route="favorites"
+             data-i18n-aria="nav.favorites" aria-label="收藏">
+            <span data-icon="heart"></span>
+          </a>
+          <button class="icon-btn icon-btn--purple desk-only" type="button" data-open-settings
+                  data-i18n-aria="nav.settings" aria-label="设置">
+            <span data-icon="sliders"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 手机搜索栏 -->
+      <div class="mobile-search" id="mobileSearch">
+        <label class="search">
+          <span class="sr-only" data-i18n="a11y.search">搜索</span>
+          <span class="search__icon" data-icon="search"></span>
+          <input type="search" id="mSearchInput" autocomplete="off" spellcheck="false"
+                 data-i18n-placeholder="search.short" placeholder="搜索工具…">
+          <button class="search__clear" type="button" data-clear-search data-i18n-aria="a11y.close" aria-label="关闭">
+            <span data-icon="close"></span>
+          </button>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容（由 shell.js 渲染） ==================== -->
+  <main class="container" id="app" tabindex="-1"></main>
+
+  <footer class="footer container">
+    <p><strong data-i18n="brand">OmniKit</strong> · <span data-i18n="footer">所有处理都在你的浏览器本地完成</span> · <span id="ver"></span></p>
+  </footer>
+
+  <!-- ==================== 手机底部导航 ==================== -->
+  <nav class="tabbar" aria-label="tabs">
+    <a class="tabbar__item" href="#home" data-route="home">
+      <span data-icon="home"></span><span data-i18n="nav.home">首页</span>
+    </a>
+    <a class="tabbar__item" href="#all" data-route="all">
+      <span data-icon="grid"></span><span data-i18n="nav.all">全部工具</span>
+    </a>
+    <button class="tabbar__item" type="button" data-open-categories>
+      <span data-icon="layers"></span><span data-i18n="nav.categories">分类</span>
+    </button>
+    <a class="tabbar__item" href="#favorites" data-route="favorites">
+      <span data-icon="heart"></span><span data-i18n="nav.favorites">收藏</span>
+    </a>
+    <button class="tabbar__item" type="button" data-open-settings>
+      <span data-icon="sliders"></span><span data-i18n="nav.settings">设置</span>
+    </button>
+  </nav>
+
+  <button class="icon-btn to-top" type="button" id="toTop" data-i18n-aria="a11y.top" aria-label="回到顶部">
+    <span data-icon="up"></span>
+  </button>
+
+  <!-- ==================== 设置面板 ==================== -->
+  <div class="sheet-backdrop" id="backdrop"></div>
+
+  <aside class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="settingsTitle" data-i18n="settings.title">设置</h2>
+      <button class="icon-btn" type="button" data-close-sheet data-i18n-aria="a11y.close" aria-label="关闭">
+        <span data-icon="close"></span>
+      </button>
+    </div>
+    <div class="sheet__body">
+      <div class="field">
+        <span class="field__label" data-i18n="settings.lang">语言</span>
+        <div class="segmented" id="langSeg">
+          <button type="button" data-set-lang="zh">简体中文</button>
+          <button type="button" data-set-lang="en">English</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field__label" data-i18n="settings.theme">外观</span>
+        <div class="segmented" id="themeSeg">
+          <button type="button" data-set-theme="light" data-i18n="theme.light">浅色</button>
+          <button type="button" data-set-theme="dark" data-i18n="theme.dark">深色</button>
+          <button type="button" data-set-theme="auto" data-i18n="theme.auto">跟随系统</button>
+        </div>
+      </div>
+      <div class="field field--row">
+        <span class="field__label" id="heroLabel" data-i18n="settings.hero">显示首页横幅</span>
+        <button class="switch" type="button" role="switch" id="heroSwitch" aria-labelledby="heroLabel" aria-checked="true"></button>
+      </div>
+      <div class="field">
+        <button class="btn btn--soft" type="button" id="clearRecent">
+          <span data-icon="clock"></span><span data-i18n="settings.clearRecent">清除最近使用</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 手机分类面板 -->
+  <aside class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="catTitle" data-i18n="nav.categories">分类</h2>
+      <button class="icon-btn" type="button" data-close-sheet data-i18n-aria="a11y.close" aria-label="关闭">
+        <span data-icon="close"></span>
+      </button>
+    </div>
+    <div class="sheet__body" id="catSheetBody"></div>
+  </aside>
+
+  <!-- ==================== 横幅占位插画（提供图片后自动替换） ==================== -->
+  <template id="heroArtTpl">
+    <svg viewBox="0 0 460 280" role="img" aria-hidden="true">
+      <defs>
+        <linearGradient id="hbBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff8db0"/>
+          <stop offset="1" stop-color="#f0577f"/>
+        </linearGradient>
+        <linearGradient id="hbLid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb3cb"/>
+          <stop offset="1" stop-color="#ff86a6"/>
+        </linearGradient>
+        <linearGradient id="hbTile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#f3e9ff"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="235" cy="258" rx="150" ry="14" fill="#7a3d8a" opacity=".12"/>
+      <!-- 提手 -->
+      <rect x="188" y="44" width="94" height="66" rx="26" fill="none" stroke="#e8497a" stroke-width="16"/>
+      <!-- 箱体 -->
+      <rect x="112" y="104" width="246" height="146" rx="30" fill="url(#hbBody)"/>
+      <rect x="100" y="92" width="270" height="54" rx="24" fill="url(#hbLid)"/>
+      <rect x="114" y="100" width="242" height="10" rx="5" fill="#fff" opacity=".45"/>
+      <rect x="212" y="124" width="46" height="34" rx="10" fill="#ffd25e"/>
+      <rect x="224" y="133" width="22" height="14" rx="4" fill="#f5a623"/>
+      <!-- 表情 -->
+      <circle cx="198" cy="196" r="9" fill="#4a1f4f"/>
+      <circle cx="272" cy="196" r="9" fill="#4a1f4f"/>
+      <circle cx="201" cy="193" r="3" fill="#fff"/>
+      <circle cx="275" cy="193" r="3" fill="#fff"/>
+      <ellipse cx="178" cy="214" rx="13" ry="8" fill="#ffc0d3" opacity=".9"/>
+      <ellipse cx="292" cy="214" rx="13" ry="8" fill="#ffc0d3" opacity=".9"/>
+      <path d="M222 210q13 14 26 0" fill="none" stroke="#4a1f4f" stroke-width="6" stroke-linecap="round"/>
+      <!-- 左边：图片卡 -->
+      <g transform="rotate(-12 62 160)">
+        <rect x="18" y="118" width="92" height="80" rx="20" fill="url(#hbTile)"/>
+        <rect x="30" y="130" width="68" height="56" rx="12" fill="#bfe4ff"/>
+        <path d="M30 172l20-20 16 16 10-10 22 22v6H30z" fill="#6fcf9d"/>
+        <circle cx="82" cy="146" r="8" fill="#ffd25e"/>
+      </g>
+      <!-- 右边：星星卡 -->
+      <g transform="rotate(10 400 80)">
+        <rect x="362" y="42" width="78" height="78" rx="22" fill="url(#hbTile)"/>
+        <path d="M401 58l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#ffc53d"/>
+      </g>
+      <!-- 闪光 -->
+      <g fill="#ffc53d">
+        <path d="M340 28l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+        <path d="M70 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        <path d="M420 190l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity=".8"/>
+      </g>
+    </svg>
+  </template>
+
+</body>
+</html>

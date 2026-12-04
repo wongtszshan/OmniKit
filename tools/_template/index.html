@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>工具模板 · OmniKit</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../core/theme.css">
+  <link rel="stylesheet" href="../../core/ui.css">
+  <link rel="stylesheet" href="../../core/tool.css">
+  <script src="../../core/core.js"></script>
+  <script src="../../core/tool.js" defer></script>
+  <script>
+    /* 这个工具自己的中英文文字 */
+    OMNIKIT.i18n.extend({
+      zh: { 'tpl.name': '工具模板', 'tpl.hello': '复制这个文件夹来新建工具。' },
+      en: { 'tpl.name': 'Tool Template', 'tpl.hello': 'Copy this folder to start a new tool.' }
+    });
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title"><span data-i18n="tpl.name">工具模板</span></h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="tool-layout">
+      <section class="panel">
+        <h2 class="panel__title">设置</h2>
+        <p data-i18n="tpl.hello">复制这个文件夹来新建工具。</p>
+      </section>
+      <section class="panel">
+        <h2 class="panel__title">预览</h2>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>

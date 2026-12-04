@@ -1,0 +1,57 @@
+/* ============================================================
+   OmniKit 工具页面公共布局
+   每个工具页面引入：theme.css → ui.css → tool.css
+   ============================================================ */
+
+.tool-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: clamp(17px, 0.95rem + 0.4vw, 22px);
+  font-weight: 800;
+}
+
+.tool-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-main {
+  padding-top: clamp(12px, 1.5vw, 24px);
+  padding-bottom: calc(40px + var(--safe-bottom));
+}
+
+/* 白色面板 */
+.panel {
+  padding: clamp(16px, 1.8vw, 28px);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.panel + .panel {
+  margin-top: var(--gap);
+}
+
+.panel__title {
+  margin-bottom: 14px;
+  font-size: var(--fs-card);
+  font-weight: 800;
+}
+
+/* 电脑：左侧设置 + 右侧预览；手机：上下排列 */
+.tool-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .tool-layout {
+    grid-template-columns: 1fr;
+  }
+}
