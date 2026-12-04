@@ -644,8 +644,8 @@ svg {
   transform: translateY(-3px) scale(1.04);
 }
 
-.card__art picture {
-  display: contents;
+.art-compact {
+  display: none;
 }
 
 .card__art img {
@@ -791,6 +791,14 @@ svg {
     height: 72%;
   }
 
+  .art-wide {
+    display: none;
+  }
+
+  .art-compact {
+    display: block;
+  }
+
   .card__badge {
     position: static;
   }
@@ -828,4 +836,8 @@ svg {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.card__art img[hidden] {
+  display: none;
 }

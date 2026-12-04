@@ -1,35 +1,37 @@
 /**
  * OmniKit 工具登记表
  * ------------------------------------------------------------
- * 新增工具只需两步：
- *   1. 在 tools/ 下新建文件夹（可复制 tools/_template/）
- *   2. 在下面的 tools 数组里加一项
+ * 每张卡片都是下面 tools 数组里同一格式的一段，只是填的内容不同。
+ * 想把某个预留位变成真工具：改它的 id、path、name、desc，
+ * 把 status 改成 'ready'，再按图片路径放进对应的图即可。
  *
  * 字段说明：
- *   id        唯一英文标识，同时也是文件夹名
- *   path      工具页面路径
- *   category  分类 id（见 categories）
- *   color     卡片颜色：pink / purple / mint / peach / sky
- *   iconWide     电脑版插画（插画在上，16:10，800 × 500），
- *                如 'icons/wide/image-stitch.webp'
- *   iconCompact  手机版插画（插画在右，5:4，400 × 320），
- *                如 'icons/compact/image-stitch.webp'
- *                两个都留 null 时显示 glyph 占位图标；只给一个时两边共用
- *   glyph     占位线条图标名（见 core/core.js 的 ICONS）
- *   status    'ready' 可用 / 'soon' 建造中
- *   demo      true = 仅用于测试布局的占位卡片，正式上线前删掉
- *   name/desc 中英文名称与简介
- *   tags      搜索关键词（中英文都可以）
+ *   id           编号 / 英文标识，同时也是工具文件夹名
+ *   path         点开卡片后去的页面
+ *   category     分类 id（见 categories）
+ *   color        卡片颜色：pink / purple / mint / peach / sky
+ *   iconWide     电脑版插画（插画在上，16:10，800 × 500）
+ *   iconCompact  手机版插画（文字在左插画在右，5:4，400 × 320）
+ *                图片不存在或留 null 时，自动显示 config 里的默认插画
+ *   glyph        没有任何插画时的线条图标（见 core/core.js 的 ICONS）
+ *   status       'ready' 可用 / 'soon' 建造中
+ *   name / desc  中英文名称与简介
+ *   tags         搜索关键词（中英文都可以）
  */
 window.OMNIKIT = window.OMNIKIT || {};
 
 window.OMNIKIT.config = {
   version: '0.1.0',
+
   // 首页 banner 整张图：电脑横版 2720 × 600，手机 1080 × 540
-  // 提供后填路径，如 'assets/hero-desktop.webp' / 'assets/hero-mobile.webp'
-  heroDesktop: null,
-  heroMobile: null,
-  // Logo 图片，提供后填路径，如 'assets/logo.webp'
+  heroDesktop: 'assets/hero-desktop.png',
+  heroMobile: 'assets/hero-mobile.png',
+
+  // 默认插画：工具还没有自己的图时显示这一张
+  defaultIconWide: 'icons/wide/image-stitch.png',
+  defaultIconCompact: 'icons/compact/image-stitch.png',
+
+  // Logo 图片，提供后填路径，如 'assets/logo.png'
   logoImage: null
 };
 
@@ -47,8 +49,8 @@ window.OMNIKIT.tools = [
     path: 'tools/image-stitch/',
     category: 'image',
     color: 'pink',
-    iconWide: null,
-    iconCompact: null,
+    iconWide: 'icons/wide/image-stitch.png',
+    iconCompact: 'icons/compact/image-stitch.png',
     glyph: 'stitch',
     status: 'soon',
     name: { zh: '图片拼接', en: 'Image Stitching' },
@@ -56,89 +58,161 @@ window.OMNIKIT.tools = [
     tags: ['拼图', '长图', '拼接', 'collage', 'merge', 'stitch']
   },
 
-  /* ---------- 以下为布局测试用的占位卡片（demo: true） ---------- */
+  /* ---------- 以下为预留位：功能待定，先用来看排版效果 ---------- */
   {
-    id: 'gif-maker', path: 'tools/gif-maker/', category: 'video', color: 'purple',
-    iconWide: null, iconCompact: null, glyph: 'film', status: 'soon', demo: true,
-    name: { zh: 'GIF 制作', en: 'GIF Maker' },
-    desc: { zh: '把图片或视频片段做成 GIF 动图。', en: 'Turn images or videos into a GIF.' },
-    tags: ['动图', 'gif', 'animation']
+    id: 'slot-02',
+    path: 'tools/slot-02/',
+    category: 'image',
+    color: 'purple',
+    iconWide: null,      // 有图后填 'icons/wide/slot-02.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-02.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 02', en: 'Tool 02' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'bg-remover', path: 'tools/bg-remover/', category: 'image', color: 'mint',
-    iconWide: null, iconCompact: null, glyph: 'scissors', status: 'soon', demo: true,
-    name: { zh: '背景移除', en: 'Background Remover' },
-    desc: { zh: '一键去掉图片背景。', en: 'Remove image background with one click.' },
-    tags: ['抠图', '去背景', 'cutout']
+    id: 'slot-03',
+    path: 'tools/slot-03/',
+    category: 'doc',
+    color: 'mint',
+    iconWide: null,      // 有图后填 'icons/wide/slot-03.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-03.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 03', en: 'Tool 03' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'image-compress', path: 'tools/image-compress/', category: 'image', color: 'peach',
-    iconWide: null, iconCompact: null, glyph: 'compress', status: 'soon', demo: true,
-    name: { zh: '图片压缩', en: 'Image Compressor' },
-    desc: { zh: '缩小图片体积，尽量不损失画质。', en: 'Reduce image size without losing quality.' },
-    tags: ['压缩', '缩小', 'compress']
+    id: 'slot-04',
+    path: 'tools/slot-04/',
+    category: 'video',
+    color: 'peach',
+    iconWide: null,      // 有图后填 'icons/wide/slot-04.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-04.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 04', en: 'Tool 04' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'format-convert', path: 'tools/format-convert/', category: 'image', color: 'sky',
-    iconWide: null, iconCompact: null, glyph: 'convert', status: 'soon', demo: true,
-    name: { zh: '格式转换', en: 'Format Converter' },
-    desc: { zh: '在 JPG、PNG、WebP 等格式之间转换。', en: 'Convert between JPG, PNG, WebP and more.' },
-    tags: ['转换', 'jpg', 'png', 'webp']
+    id: 'slot-05',
+    path: 'tools/slot-05/',
+    category: 'text',
+    color: 'sky',
+    iconWide: null,      // 有图后填 'icons/wide/slot-05.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-05.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 05', en: 'Tool 05' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'pdf-merge', path: 'tools/pdf-merge/', category: 'doc', color: 'pink',
-    iconWide: null, iconCompact: null, glyph: 'doc', status: 'soon', demo: true,
-    name: { zh: 'PDF 合并', en: 'PDF Merge' },
-    desc: { zh: '把多个 PDF 合成一个文件。', en: 'Combine multiple PDFs into one file.' },
-    tags: ['pdf', '合并', 'merge']
+    id: 'slot-06',
+    path: 'tools/slot-06/',
+    category: 'quick',
+    color: 'pink',
+    iconWide: null,      // 有图后填 'icons/wide/slot-06.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-06.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 06', en: 'Tool 06' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'qr-maker', path: 'tools/qr-maker/', category: 'quick', color: 'sky',
-    iconWide: null, iconCompact: null, glyph: 'qr', status: 'soon', demo: true,
-    name: { zh: '二维码生成', en: 'QR Code Maker' },
-    desc: { zh: '为链接或文字生成二维码。', en: 'Create QR codes for links and text.' },
-    tags: ['二维码', 'qr']
+    id: 'slot-07',
+    path: 'tools/slot-07/',
+    category: 'image',
+    color: 'purple',
+    iconWide: null,      // 有图后填 'icons/wide/slot-07.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-07.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 07', en: 'Tool 07' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'screenshot-mark', path: 'tools/screenshot-mark/', category: 'image', color: 'purple',
-    iconWide: null, iconCompact: null, glyph: 'pen', status: 'soon', demo: true,
-    name: { zh: '截图标注', en: 'Screenshot Annotation' },
-    desc: { zh: '在截图上画框、高亮、写备注。', en: 'Mark up, highlight and note screenshots.' },
-    tags: ['标注', '截图', 'annotate']
+    id: 'slot-08',
+    path: 'tools/slot-08/',
+    category: 'doc',
+    color: 'mint',
+    iconWide: null,      // 有图后填 'icons/wide/slot-08.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-08.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 08', en: 'Tool 08' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'icon-maker', path: 'tools/icon-maker/', category: 'image', color: 'pink',
-    iconWide: null, iconCompact: null, glyph: 'star', status: 'soon', demo: true,
-    name: { zh: '图标生成', en: 'Icon Generator' },
-    desc: { zh: '用文字或图片生成各种尺寸的图标。', en: 'Create icons from text or images.' },
-    tags: ['图标', 'icon', 'favicon']
+    id: 'slot-09',
+    path: 'tools/slot-09/',
+    category: 'video',
+    color: 'peach',
+    iconWide: null,      // 有图后填 'icons/wide/slot-09.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-09.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 09', en: 'Tool 09' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'color-picker', path: 'tools/color-picker/', category: 'image', color: 'mint',
-    iconWide: null, iconCompact: null, glyph: 'dropper', status: 'soon', demo: true,
-    name: { zh: '取色器', en: 'Color Picker' },
-    desc: { zh: '从图片中取色，得到 HEX / RGB 值。', en: 'Pick colors from images, get HEX/RGB.' },
-    tags: ['取色', '颜色', 'color', 'hex']
+    id: 'slot-10',
+    path: 'tools/slot-10/',
+    category: 'text',
+    color: 'sky',
+    iconWide: null,      // 有图后填 'icons/wide/slot-10.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-10.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 10', en: 'Tool 10' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'word-count', path: 'tools/word-count/', category: 'text', color: 'peach',
-    iconWide: null, iconCompact: null, glyph: 'text', status: 'soon', demo: true,
-    name: { zh: '字数统计', en: 'Word Counter' },
-    desc: { zh: '统计中英文字数、字符数和段落。', en: 'Count words, characters and paragraphs.' },
-    tags: ['字数', '统计', 'count']
+    id: 'slot-11',
+    path: 'tools/slot-11/',
+    category: 'quick',
+    color: 'pink',
+    iconWide: null,      // 有图后填 'icons/wide/slot-11.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-11.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 11', en: 'Tool 11' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'unit-convert', path: 'tools/unit-convert/', category: 'quick', color: 'purple',
-    iconWide: null, iconCompact: null, glyph: 'calc', status: 'soon', demo: true,
-    name: { zh: '单位换算', en: 'Unit Converter' },
-    desc: { zh: '长度、重量、温度等常用单位换算。', en: 'Convert length, weight, temperature and more.' },
-    tags: ['换算', '单位', 'unit']
+    id: 'slot-12',
+    path: 'tools/slot-12/',
+    category: 'image',
+    color: 'purple',
+    iconWide: null,      // 有图后填 'icons/wide/slot-12.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-12.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 12', en: 'Tool 12' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   },
   {
-    id: 'video-trim', path: 'tools/video-trim/', category: 'video', color: 'sky',
-    iconWide: null, iconCompact: null, glyph: 'play', status: 'soon', demo: true,
-    name: { zh: '视频剪切', en: 'Video Trimmer' },
-    desc: { zh: '截取视频中的一段并导出。', en: 'Cut a clip out of a video.' },
-    tags: ['视频', '剪辑', 'trim']
+    id: 'slot-13',
+    path: 'tools/slot-13/',
+    category: 'doc',
+    color: 'mint',
+    iconWide: null,      // 有图后填 'icons/wide/slot-13.png'
+    iconCompact: null,   // 有图后填 'icons/compact/slot-13.png'
+    glyph: 'star',
+    status: 'soon',
+    name: { zh: '工具 13', en: 'Tool 13' },
+    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
+    tags: []
   }
 ];

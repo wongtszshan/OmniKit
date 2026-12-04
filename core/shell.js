@@ -69,13 +69,16 @@
     const color = ['pink', 'purple', 'mint', 'peach', 'sky'].indexOf(tool.color) >= 0 ? tool.color : 'pink';
 
     // 两套插画：电脑用 iconWide（16:10），手机用 iconCompact（5:4）
-    const wide = tool.iconWide || tool.iconCompact;
-    const compact = tool.iconCompact || tool.iconWide;
+    // 图片不存在时，自动换成 config 里的默认插画
+    const defWide = CONFIG.defaultIconWide || CONFIG.defaultIconCompact;
+    const defCompact = CONFIG.defaultIconCompact || CONFIG.defaultIconWide;
+    const wide = tool.iconWide || tool.iconCompact || defWide;
+    const compact = tool.iconCompact || tool.iconWide || defCompact;
+    const img = (src, fallback, cls) =>
+      '<img class="' + cls + '" src="' + escapeHTML(src) + '" alt="" loading="lazy" decoding="async"' +
+      (fallback && fallback !== src ? ' data-fallback="' + escapeHTML(fallback) + '"' : '') + '>';
     const art = wide
-      ? '<picture>' +
-          '<source media="(max-width: 560px)" srcset="' + escapeHTML(compact) + '">' +
-          '<img src="' + escapeHTML(wide) + '" alt="" loading="lazy" decoding="async">' +
-        '</picture>'
+      ? img(wide, defWide, 'art-wide') + img(compact, defCompact, 'art-compact')
       : '<span class="glyph-tile">' + icon(tool.glyph) + '</span>';
 
     const link = ready
@@ -497,6 +500,19 @@
       closeSheets();
     }
   });
+
+  // 插画加载失败：换成默认插画；默认插画也失败就隐藏
+  document.addEventListener('error', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLImageElement) || !el.closest('.card__art')) return;
+    const fallback = el.dataset.fallback;
+    if (fallback) {
+      el.removeAttribute('data-fallback');
+      el.src = fallback;
+    } else {
+      el.hidden = true;
+    }
+  }, true);
 
   window.addEventListener('hashchange', () => {
     readHash();

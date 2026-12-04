@@ -26,19 +26,22 @@ OmniKit/
 
 ## 新增一个工具
 
-1. 复制 `tools/_template/`，改名为工具 id（如 `tools/image-stitch/`）。
-2. 在 `tools/registry.js` 的 `tools` 数组里加一项，`status` 设为 `'ready'`。
-3. 有立体图标就放进 `icons/`，并填写 `icon` 字段。
+登记表里有 `slot-02` 到 `slot-13` 共 12 个预留位，用来看排版效果。把预留位变成真工具：
+
+1. 复制 `tools/_template/`，改名为工具 id（如 `tools/qr-maker/`）。
+2. 在 `tools/registry.js` 里改那个预留位的 `id`、`path`、`name`、`desc`，`status` 设为 `'ready'`。
+3. 插画放进 `icons/wide/` 和 `icons/compact/`，填 `iconWide` / `iconCompact`。
+   还没有图时留 `null`，会自动显示 `config` 里的默认插画。
 
 ## 图片规格
 
 | 用途 | 比例 | 导出尺寸 | 放哪里 / 填哪里 |
 |---|---|---|---|
-| 工具插画 · 电脑版（插画在上） | 16:10 | 800 × 500 | `icons/wide/<tool-id>.webp` → `iconWide` |
-| 工具插画 · 手机版（插画在右） | 5:4 | 400 × 320 | `icons/compact/<tool-id>.webp` → `iconCompact` |
-| Banner · 电脑横版 | 约 4.5:1 | 2720 × 600 | `assets/hero-desktop.webp` → `config.heroDesktop` |
-| Banner · 手机版 | 2:1 | 1080 × 540 | `assets/hero-mobile.webp` → `config.heroMobile` |
-| Logo | 1:1 | 256 × 256 | `assets/logo.webp` → `config.logoImage` |
+| 工具插画 · 电脑版（插画在上） | 16:10 | 800 × 500 | `icons/wide/<tool-id>.png` → `iconWide` |
+| 工具插画 · 手机版（插画在右） | 5:4 | 400 × 320 | `icons/compact/<tool-id>.png` → `iconCompact` |
+| Banner · 电脑横版 | 约 4.5:1 | 2720 × 600 | `assets/hero-desktop.png` → `config.heroDesktop` |
+| Banner · 手机版 | 2:1 | 1080 × 540 | `assets/hero-mobile.png` → `config.heroMobile` |
+| Logo | 1:1 | 256 × 256 | `assets/logo.png` → `config.logoImage` |
 
 - 工具插画：透明背景，WebP 或 PNG；只给一套时电脑和手机共用。
 - 电脑横版 banner：左边约 50% 留给文字；屏幕窄时会从左边裁掉一些，角色放右侧。

@@ -236,6 +236,23 @@
   display: none;
 }
 
+/* 文字只占左半边，不压到角色 */
+.hero.has-bg {
+  grid-template-columns: minmax(0, 1fr);
+  padding-right: 52%;
+}
+
+.hero.has-bg .hero__sub {
+  max-width: 24em;
+}
+
+/* 屏幕较窄时图片会被放大裁切，角色往左靠，副标题收起 */
+@media (max-width: 1180px) {
+  .hero.has-bg .hero__sub {
+    display: none;
+  }
+}
+
 .hero {
   position: relative;
   display: grid;
@@ -529,8 +546,13 @@
   }
 
   .hero.has-bg {
-    grid-template-columns: minmax(0, 1fr);
-    padding-right: 45%;
+    padding-right: 52%;
+  }
+
+  .hero.has-bg .btn {
+    min-height: 40px;
+    padding: 0.4em 1em;
+    font-size: 14px;
   }
 
   .hero__title {
