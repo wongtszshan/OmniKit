@@ -30,6 +30,10 @@
   document.addEventListener('omnikit:theme', syncToggles);
 
   document.addEventListener('DOMContentLoaded', function () {
+    // 「返回工具箱」也带上版本号，避免回到缓存里的旧首页
+    document.querySelectorAll('a[href="../../"]').forEach(function (a) {
+      a.href = '../../?v=' + OK.version;
+    });
     fillIcons();
     i18n.apply();
     syncToggles();

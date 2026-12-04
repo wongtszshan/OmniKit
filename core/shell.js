@@ -64,6 +64,14 @@
     return TOOLS.filter((t) => matches(t, state.q));
   }
 
+  /**
+   * 工具链接带上当前版本号，比如 tools/jiaobei/?v=0.3.6
+   * 这样每次打开都是「新网址」，手机不会拿缓存里的旧页面
+   */
+  function versioned(path) {
+    return path + (path.indexOf('?') >= 0 ? '&' : '?') + 'v=' + OK.version;
+  }
+
   /* ========== 渲染片段 ========== */
   function cardHTML(tool) {
     const name = escapeHTML(i18n.pick(tool.name));
@@ -86,7 +94,7 @@
       : '<span class="glyph-tile">' + icon(tool.glyph) + '</span>';
 
     const link = ready
-      ? '<a class="card__link" href="' + escapeHTML(tool.path) + '" data-open="' + tool.id + '" aria-label="' + name + '"></a>'
+      ? '<a class="card__link" href="' + escapeHTML(versioned(tool.path)) + '" data-open="' + tool.id + '" aria-label="' + name + '"></a>'
       : '<button class="card__link" type="button" data-soon="' + tool.id + '" aria-label="' + name + '"></button>';
 
     const go = '<span class="card__arrow">' + icon('arrow') + '</span>';
@@ -382,7 +390,7 @@
       return;
     }
     addRecent(id);
-    location.href = tool.path;
+    location.href = versioned(tool.path);
   }
 
   /* ========== 事件 ========== */
