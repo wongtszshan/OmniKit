@@ -46,6 +46,7 @@
   /** 已加入的图片：{ id, name, img, w, h, url } */
   let images = [];
   let uid = 0;
+  let useShare = false; // 手机上「下载」是否改用系统分享
 
   /* ============================================================
      加入图片
@@ -360,8 +361,17 @@
     return true;
   }
 
+  /**
+   * 下载
+   * 手机（支持系统分享时）：弹出系统分享菜单，里面有「存储图像」，直接存进相册
+   * 电脑：直接下载文件
+   */
   async function download() {
     if (needImages()) return;
+    if (useShare) {
+      const shared = await share();
+      if (shared) return; // 已分享或用户取消；分享失败才往下走普通下载
+    }
     toast(t('st.toast.busy'));
     try {
       const blob = await exportBlob(mimeType());
@@ -395,14 +405,15 @@
     }
   }
 
+  /** 系统分享。返回 true 表示已处理（分享成功或用户取消），false 表示分享不可用 */
   async function share() {
-    if (needImages()) return;
     try {
       const blob = await exportBlob(mimeType());
       const file = new File([blob], fileName(), { type: blob.type });
       await navigator.share({ files: [file] });
+      return true;
     } catch (e) {
-      /* 用户取消分享时不提示 */
+      return !!(e && e.name === 'AbortError');
     }
   }
 
@@ -604,7 +615,6 @@
     // 导出
     $('#btnCopy').addEventListener('click', copy);
     $('#btnDownload').addEventListener('click', download);
-    $('#btnShare').addEventListener('click', share);
 
     // Ctrl+C：没选中文字时复制成图
     document.addEventListener('copy', (e) => {
@@ -630,12 +640,12 @@
     const touch = window.matchMedia('(hover: none)').matches;
     if (touch) $('.drop__sub').dataset.i18n = 'st.drop.subTouch';
 
-    // 手机：支持分享文件时显示「分享」
+    // 手机：支持分享文件时，「下载」改用系统分享（可以直接存进相册）
     try {
       const testFile = new File([''], 'a.png', { type: 'image/png' });
-      $('#btnShare').hidden = !(touch && navigator.canShare && navigator.canShare({ files: [testFile] }));
+      useShare = !!(touch && navigator.canShare && navigator.canShare({ files: [testFile] }));
     } catch (e) {
-      $('#btnShare').hidden = true;
+      useShare = false;
     }
 
     OK.fillIcons();
