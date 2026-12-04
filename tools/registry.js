@@ -78,13 +78,12 @@ window.OMNIKIT.tools = [
     path: 'tools/jiaobei/',
     category: 'fun',
     color: 'peach',
-    iconWide: null,
-    iconCompact: null,
+    iconWide: 'icons/wide/jiaobei.png',
+    iconCompact: 'icons/compact/jiaobei.png',
     glyph: 'star',
     status: 'ready',
-    hidden: true, // demo 阶段先隐藏，等入口图标到了再打开
     name: { zh: '掷圣杯', en: 'Moon Blocks' },
-    desc: { zh: '心里默念问题，掷一次杯看看答案。', en: 'Ask a question and toss the moon blocks.' },
+    desc: { zh: '心里默念问题，掷杯看答案。', en: 'Ask a question and toss the moon blocks.' },
     tags: ['圣杯', '掷杯', '筊', '求签', '占卜', 'jiaobei', 'fun']
   },
 
