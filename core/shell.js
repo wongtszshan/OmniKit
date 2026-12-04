@@ -534,6 +534,41 @@
   document.addEventListener('omnikit:lang', render);
   document.addEventListener('omnikit:theme', syncChrome);
 
+  /* ========== 启动页：加载条走完、页面图片也加载好后淡出 ========== */
+  function initSplash() {
+    const splash = $('#splash');
+    if (!splash) return;
+    if (document.documentElement.classList.contains('no-splash')) {
+      splash.remove();
+      return;
+    }
+
+    const MIN_SHOW = 1500; // 加载条走完需要的时间
+    const MAX_SHOW = 4000; // 网络很慢时最多等这么久
+    const start = performance.now();
+    let hidden = false;
+    let scheduled = false;
+
+    const hide = () => {
+      if (hidden) return;
+      hidden = true;
+      splash.classList.add('is-done');
+      try { sessionStorage.setItem('omnikit:splash', '1'); } catch (e) { /* 忽略 */ }
+      setTimeout(() => splash.remove(), 700);
+    };
+
+    const finish = () => {
+      if (scheduled) return;
+      scheduled = true;
+      setTimeout(hide, Math.max(0, MIN_SHOW - (performance.now() - start)));
+    };
+
+    if (document.readyState === 'complete') finish();
+    else window.addEventListener('load', finish, { once: true });
+    setTimeout(finish, MAX_SHOW);
+    splash.addEventListener('click', hide); // 点一下可以跳过
+  }
+
   /* ========== 启动 ========== */
   if (CONFIG.logoImage) $('#brandLogo').src = CONFIG.logoImage;
   $('#ver').textContent = 'v' + (CONFIG.version || '0.0.0');
@@ -541,4 +576,5 @@
   i18n.apply();
   readHash();
   render();
+  initSplash();
 })();

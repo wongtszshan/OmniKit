@@ -10,15 +10,32 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="OmniKit">
-  <link rel="stylesheet" href="core/theme.css?v=5">
-  <link rel="stylesheet" href="core/ui.css?v=5">
-  <link rel="stylesheet" href="core/shell.css?v=5">
+  <link rel="stylesheet" href="core/theme.css?v=6">
+  <link rel="stylesheet" href="core/ui.css?v=6">
+  <link rel="stylesheet" href="core/shell.css?v=6">
   <!-- core.js 不加 defer：尽早应用深浅色，避免闪烁 -->
-  <script src="core/core.js?v=5"></script>
-  <script src="tools/registry.js?v=5" defer></script>
-  <script src="core/shell.js?v=5" defer></script>
+  <script src="core/core.js?v=6"></script>
+  <script>
+    /* 启动页：同一次打开（同一个标签页）只播放一次 */
+    try {
+      if (sessionStorage.getItem('omnikit:splash')) document.documentElement.classList.add('no-splash');
+    } catch (e) {}
+  </script>
+  <link rel="preload" as="image" href="assets/splash.png">
+  <script src="tools/registry.js?v=6" defer></script>
+  <script src="core/shell.js?v=6" defer></script>
 </head>
 <body>
+
+  <!-- ==================== 启动页 ==================== -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash__art">
+      <img src="assets/splash.png" alt="" width="552" height="552" decoding="sync">
+    </div>
+    <p class="splash__title">OMNIKIT</p>
+    <p class="splash__sub" data-i18n="splash.sub">今天也顺手</p>
+    <div class="splash__bar"><i style="--i:0;--c:#ff6b9a"></i><i style="--i:1;--c:#ff78a8"></i><i style="--i:2;--c:#fb86b8"></i><i style="--i:3;--c:#f592c8"></i><i style="--i:4;--c:#e99ad6"></i><i style="--i:5;--c:#d9a0e3"></i><i style="--i:6;--c:#c7a3ee"></i><i style="--i:7;--c:#b4a5f6"></i><i style="--i:8;--c:#a3a8fb"></i><i style="--i:9;--c:#94adff"></i></div>
+  </div>
 
   <!-- ==================== 顶部栏 ==================== -->
   <header class="topbar">

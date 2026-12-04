@@ -650,3 +650,121 @@
     display: none;
   }
 }
+
+/* ============================================================
+   启动页
+   ============================================================ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(14px, 2.4vh, 22px);
+  padding: 24px;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60vw 50vw at 10% 0%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(55vw 45vw at 100% 100%, var(--bg-glow-2), transparent 70%);
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+  cursor: pointer;
+}
+
+.no-splash .splash {
+  display: none;
+}
+
+.splash.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 中间插画 + 背后柔光 */
+.splash__art {
+  position: relative;
+  width: min(58vw, 280px);
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+}
+
+.splash__art::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 143, 182, 0.55), rgba(196, 168, 255, 0.35) 55%, transparent 100%);
+  animation: splash-glow 2.4s ease-in-out infinite;
+}
+
+.splash__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: splash-float 2.4s ease-in-out infinite;
+}
+
+/* 标题：字距拉开，带一点粉色光晕 */
+.splash__title {
+  margin: 0;
+  padding-left: 0.42em; /* 抵消最后一个字后面的字距，让整体居中 */
+  font-size: clamp(28px, 6.5vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.42em;
+  color: var(--primary-ink);
+  text-shadow: 0 0 18px rgba(240, 87, 127, 0.35), 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .splash__title {
+  text-shadow: 0 0 20px rgba(255, 111, 149, 0.55);
+}
+
+.splash__sub {
+  margin: 0;
+  padding-left: 0.2em;
+  color: var(--text-2);
+  font-size: clamp(15px, 3.6vw, 19px);
+  letter-spacing: 0.2em;
+}
+
+/* 加载条：10 格依次亮起 */
+.splash__bar {
+  display: flex;
+  gap: 8px;
+  margin-top: clamp(10px, 2vh, 18px);
+}
+
+.splash__bar i {
+  width: clamp(16px, 4.6vw, 22px);
+  height: 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-3) 22%, transparent);
+  animation: splash-seg 0.22s ease forwards;
+  animation-delay: calc(var(--i) * 110ms + 150ms);
+}
+
+@keyframes splash-seg {
+  to {
+    background: var(--c);
+    box-shadow: 0 0 10px var(--c);
+  }
+}
+
+@keyframes splash-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes splash-glow {
+  0%, 100% { opacity: 0.75; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash__art img,
+  .splash__art::before {
+    animation: none;
+  }
+}

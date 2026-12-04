@@ -81,6 +81,7 @@
       'a11y.theme': '切换深浅色',
       'footer': '所有处理都在你的浏览器本地完成',
       'tool.back': '返回工具箱',
+      'splash.sub': '今天也顺手',
       'result.count': '共 {n} 个'
     },
     en: {
@@ -128,6 +129,7 @@
       'a11y.theme': 'Toggle dark mode',
       'footer': 'Everything is processed locally in your browser',
       'tool.back': 'Back to OmniKit',
+      'splash.sub': 'Handy, every day',
       'result.count': '{n} tools'
     }
   };
