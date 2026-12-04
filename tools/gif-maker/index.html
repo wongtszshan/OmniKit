@@ -9,14 +9,14 @@
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="manifest" href="../../manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="OmniKit">
-  <link rel="stylesheet" href="../../core/theme.css?v=0.3.8">
-  <link rel="stylesheet" href="../../core/ui.css?v=0.3.8">
-  <link rel="stylesheet" href="../../core/tool.css?v=0.3.8">
-  <link rel="stylesheet" href="gif.css?v=0.3.8">
-  <script src="../../core/core.js?v=0.3.8"></script>
-  <script src="../../core/tool.js?v=0.3.8" defer></script>
-  <script src="i18n.js?v=0.3.8"></script>
-  <script src="gif.js?v=0.3.8" defer></script>
+  <link rel="stylesheet" href="../../core/theme.css?v=0.3.9">
+  <link rel="stylesheet" href="../../core/ui.css?v=0.3.9">
+  <link rel="stylesheet" href="../../core/tool.css?v=0.3.9">
+  <link rel="stylesheet" href="gif.css?v=0.3.9">
+  <script src="../../core/core.js?v=0.3.9"></script>
+  <script src="../../core/tool.js?v=0.3.9" defer></script>
+  <script src="i18n.js?v=0.3.9"></script>
+  <script src="gif.js?v=0.3.9" defer></script>
 </head>
 <body>
 
@@ -63,6 +63,9 @@
         <div class="stage-wrap" id="stageWrap" hidden>
           <div class="stage" id="stage">
             <video id="video" playsinline muted preload="auto"></video>
+            <button class="tap-load" type="button" id="tapLoad" hidden>
+              <span data-icon="play"></span><span data-i18n="gf.tapLoad">点一下加载画面</span>
+            </button>
             <div class="crop" id="crop">
               <span class="crop__handle" data-handle="nw"></span>
               <span class="crop__handle" data-handle="ne"></span>

@@ -50,7 +50,7 @@
   sampler.preload = 'auto';
   // 放进页面但看不见：iPhone 上不在页面里的视频可能不解码画面
   sampler.setAttribute('aria-hidden', 'true');
-  sampler.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+  sampler.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(sampler));
 
   const state = {
@@ -102,19 +102,67 @@
     return run;
   }
 
-  /** 等后台视频读到时长和尺寸 */
+  /**
+   * 等后台视频真的有画面（readyState ≥ 2）才开始截图。
+   * iPhone 只读视频信息、不预先加载画面，要「播放一下」才会有画面；
+   * 如果系统不让自动播放（例如低电量模式），会一直等到你点「点一下加载画面」。
+   */
   function samplerReady() {
-    if (sampler.readyState >= 1 && isFinite(sampler.duration)) return Promise.resolve();
+    if (sampler.readyState >= 2 && isFinite(sampler.duration)) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const ok = () => { cleanup(); resolve(); };
       const bad = () => { cleanup(); reject(new Error('sampler')); };
       const cleanup = () => {
-        sampler.removeEventListener('loadedmetadata', ok);
+        sampler.removeEventListener('loadeddata', ok);
         sampler.removeEventListener('error', bad);
       };
-      sampler.addEventListener('loadedmetadata', ok);
+      sampler.addEventListener('loadeddata', ok);
       sampler.addEventListener('error', bad);
     });
+  }
+
+  /**
+   * 让视频把画面加载出来：静音播放一下马上暂停。
+   * 返回 true = 画面已加载；false = 1.5 秒内没加载出来（系统不让自动播放）
+   */
+  function prime(v) {
+    return new Promise((resolve) => {
+      if (v.readyState >= 2) {
+        resolve(true);
+        return;
+      }
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        v.removeEventListener('loadeddata', onData);
+        resolve(ok);
+      };
+      const onData = () => finish(true);
+      v.addEventListener('loadeddata', onData);
+      playPause(v);
+      setTimeout(() => finish(v.readyState >= 2), 1500);
+    });
+  }
+
+  function playPause(v) {
+    v.muted = true;
+    try {
+      const p = v.play();
+      if (p && p.then) {
+        p.then(() => {
+          v.pause();
+          if (v === video) v.currentTime = state.start;
+        }).catch(() => {});
+      }
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  /* 「点一下加载画面」：由你亲手点，iPhone 一定允许播放 */
+  function showTapToLoad(show) {
+    $('#tapLoad').hidden = !show;
   }
 
   async function seek(v, time) {
@@ -216,9 +264,21 @@
     sizeStage();
     applyRatio();
     renderTimeline();
-    video.currentTime = 0;
-    makeThumbs();
     updateAll();
+
+    // 先让两个视频都把画面加载出来，再做缩略图；加载不出来就请你点一下
+    Promise.all([prime(video), prime(sampler)]).then((res) => {
+      showTapToLoad(!(res[0] && res[1]));
+      if (res[0]) video.currentTime = 0;
+    });
+    makeThumbs(); // 会自动等到后台视频有画面才开始
+  });
+
+  video.addEventListener('loadeddata', () => {
+    if (sampler.readyState >= 2) showTapToLoad(false);
+  });
+  sampler.addEventListener('loadeddata', () => {
+    if (video.readyState >= 2) showTapToLoad(false);
   });
 
   video.addEventListener('error', showBadVideo);
@@ -776,6 +836,11 @@
     });
 
     $('#playBtn').addEventListener('click', () => (state.playing ? stopPlay() : startPlay()));
+    $('#tapLoad').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playPause(video);
+      playPause(sampler);
+    });
     $('#genBtn').addEventListener('click', generate);
     $('#saveBtn').addEventListener('click', save);
     $('#mobileAction').addEventListener('click', (e) => {
