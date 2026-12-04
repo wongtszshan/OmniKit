@@ -40,7 +40,8 @@ window.OMNIKIT.categories = [
   { id: 'doc', glyph: 'doc', name: { zh: '文档', en: 'Docs' } },
   { id: 'video', glyph: 'film', name: { zh: '视频', en: 'Video' } },
   { id: 'text', glyph: 'text', name: { zh: '文字', en: 'Text' } },
-  { id: 'quick', glyph: 'bolt', name: { zh: '小工具', en: 'Quick Tools' } }
+  { id: 'quick', glyph: 'bolt', name: { zh: '小工具', en: 'Quick Tools' } },
+  { id: 'fun', glyph: 'star', name: { zh: '趣味', en: 'Fun' } }
 ];
 
 window.OMNIKIT.tools = [
@@ -70,6 +71,21 @@ window.OMNIKIT.tools = [
     name: { zh: 'GIF 制作', en: 'GIF Maker' },
     desc: { zh: '截一段视频，做成动图表情包。', en: 'Turn a video clip into an animated GIF.' },
     tags: ['动图', '表情包', 'gif', '视频', 'video', 'sticker']
+  },
+
+  {
+    id: 'jiaobei',
+    path: 'tools/jiaobei/',
+    category: 'fun',
+    color: 'peach',
+    iconWide: null,
+    iconCompact: null,
+    glyph: 'star',
+    status: 'ready',
+    hidden: true, // demo 阶段先隐藏，等入口图标到了再打开
+    name: { zh: '掷圣杯', en: 'Moon Blocks' },
+    desc: { zh: '心里默念问题，掷一次杯看看答案。', en: 'Ask a question and toss the moon blocks.' },
+    tags: ['圣杯', '掷杯', '筊', '求签', '占卜', 'jiaobei', 'fun']
   },
 
   /* ---------- 以下为预留位：先隐藏，需要看排版效果时把 hidden 改成 false ---------- */

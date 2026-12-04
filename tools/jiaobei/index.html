@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <title>掷圣杯 · OmniKit</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="OmniKit">
+  <link rel="stylesheet" href="../../core/theme.css?v=0.3.1">
+  <link rel="stylesheet" href="../../core/ui.css?v=0.3.1">
+  <link rel="stylesheet" href="../../core/tool.css?v=0.3.1">
+  <link rel="stylesheet" href="jiaobei.css?v=0.3.1">
+  <script src="../../core/core.js?v=0.3.1"></script>
+  <script src="../../core/tool.js?v=0.3.1" defer></script>
+  <script src="i18n.js?v=0.3.1"></script>
+  <script type="module" src="jiaobei.js?v=0.3.1"></script>
+</head>
+<body>
+
+  <!-- ==================== 顶部栏 ==================== -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title"><span data-i18n="jb.name">掷圣杯</span></h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="jb">
+
+      <!-- 3D 场景 -->
+      <section class="jb__stage" id="stage" aria-label="3D">
+        <canvas id="scene"></canvas>
+        <p class="jb__hint" id="hint" data-i18n="jb.hint">心里默念你的问题，然后点一下掷杯</p>
+        <p class="jb__error" id="noWebGL" data-i18n="jb.noWebGL" hidden></p>
+      </section>
+
+      <!-- 结果 -->
+      <section class="panel jb__result" aria-live="polite">
+        <div class="jb__result-main">
+          <span class="jb__badge" id="resultBadge">?</span>
+          <div>
+            <h2 class="jb__title" id="resultTitle" data-i18n="jb.ready">准备好了</h2>
+            <p class="jb__desc" id="resultDesc" data-i18n="jb.readySub">想好问题，点「掷杯」</p>
+          </div>
+          <span class="jb__streak" id="streak" hidden></span>
+        </div>
+
+        <div class="jb__history">
+          <div class="jb__history-head">
+            <span data-i18n="jb.history">最近结果</span>
+            <button class="jb__mini" type="button" id="soundBtn" aria-pressed="true">
+              <span class="jb__mini-icon" id="soundIcon"></span><span data-i18n="jb.sound">声音</span>
+            </button>
+            <button class="jb__mini" type="button" id="clearBtn" data-i18n="jb.clear">清空</button>
+          </div>
+          <ol class="jb__chips" id="history"></ol>
+          <p class="jb__history-empty" id="historyEmpty" data-i18n="jb.historyEmpty">还没有掷过</p>
+        </div>
+
+        <button class="btn btn--primary btn--block jb__toss" type="button" id="tossBtn">
+          <span data-i18n="jb.toss">掷杯</span>
+        </button>
+      </section>
+
+      <!-- 三种结果说明 -->
+      <section class="panel jb__rules">
+        <h2 class="panel__title" data-i18n="jb.rules">三种结果</h2>
+        <ul>
+          <li><span class="jb__badge jb__badge--sheng" data-i18n="jb.short.sheng">圣</span><div><strong data-i18n="jb.sheng">圣杯</strong><p data-i18n="jb.sheng.desc"></p></div></li>
+          <li><span class="jb__badge jb__badge--xiao" data-i18n="jb.short.xiao">笑</span><div><strong data-i18n="jb.xiao">笑杯</strong><p data-i18n="jb.xiao.desc"></p></div></li>
+          <li><span class="jb__badge jb__badge--yin" data-i18n="jb.short.yin">阴</span><div><strong data-i18n="jb.yin">阴杯</strong><p data-i18n="jb.yin.desc"></p></div></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>
