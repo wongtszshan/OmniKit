@@ -357,8 +357,9 @@ svg {
 }
 
 .brand__logo {
-  width: clamp(34px, 2.6vw, 42px);
-  height: clamp(34px, 2.6vw, 42px);
+  width: clamp(40px, 3.2vw, 50px);
+  height: clamp(40px, 3.2vw, 50px);
+  object-fit: contain;
 }
 
 .topbar__spacer {

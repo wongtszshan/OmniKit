@@ -31,8 +31,8 @@ window.OMNIKIT.config = {
   defaultIconWide: 'icons/wide/image-stitch.png',
   defaultIconCompact: 'icons/compact/image-stitch.png',
 
-  // Logo 图片，提供后填路径，如 'assets/logo.png'
-  logoImage: null
+  // 左上角 Logo
+  logoImage: 'assets/logo.png'
 };
 
 window.OMNIKIT.categories = [
