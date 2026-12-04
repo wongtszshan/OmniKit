@@ -13,8 +13,9 @@
 
   const OK = window.OMNIKIT;
   const { store, i18n, theme, icon, toast, escapeHTML, fillIcons } = OK;
-  const TOOLS = OK.tools || [];
-  const CATS = OK.categories || [];
+  // hidden: true 的工具不显示；没有工具的分类也不显示
+  const TOOLS = (OK.tools || []).filter((t) => !t.hidden);
+  const CATS = (OK.categories || []).filter((c) => TOOLS.some((t) => t.category === c.id));
   const CONFIG = OK.config || {};
   const RECENT_MAX = 8;
 

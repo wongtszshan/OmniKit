@@ -15,6 +15,7 @@
  *                图片不存在或留 null 时，自动显示 config 里的默认插画
  *   glyph        没有任何插画时的线条图标（见 core/core.js 的 ICONS）
  *   status       'ready' 可用 / 'soon' 建造中
+ *   hidden       true = 先不在工具箱里显示（预留位、还没做好的工具）
  *   name / desc  中英文名称与简介
  *   tags         搜索关键词（中英文都可以）
  */
@@ -72,7 +73,7 @@ window.OMNIKIT.tools = [
     tags: ['动图', '表情包', 'gif', '视频', 'video', 'sticker']
   },
 
-  /* ---------- 以下为预留位：功能待定，先用来看排版效果 ---------- */
+  /* ---------- 以下为预留位：先隐藏，需要看排版效果时把 hidden 改成 false ---------- */
   {
     id: 'slot-03',
     path: 'tools/slot-03/',
@@ -82,6 +83,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-03.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 03', en: 'Tool 03' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -95,6 +97,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-04.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 04', en: 'Tool 04' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -108,6 +111,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-05.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 05', en: 'Tool 05' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -121,6 +125,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-06.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 06', en: 'Tool 06' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -134,6 +139,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-07.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 07', en: 'Tool 07' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -147,6 +153,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-08.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 08', en: 'Tool 08' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -160,6 +167,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-09.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 09', en: 'Tool 09' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -173,6 +181,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-10.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 10', en: 'Tool 10' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -186,6 +195,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-11.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 11', en: 'Tool 11' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -199,6 +209,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-12.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 12', en: 'Tool 12' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
@@ -212,6 +223,7 @@ window.OMNIKIT.tools = [
     iconCompact: null,   // 有图后填 'icons/compact/slot-13.png'
     glyph: 'star',
     status: 'soon',
+    hidden: true,
     name: { zh: '工具 13', en: 'Tool 13' },
     desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
     tags: []
