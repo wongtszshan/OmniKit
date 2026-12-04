@@ -58,20 +58,21 @@ window.OMNIKIT.tools = [
     tags: ['拼图', '长图', '拼接', 'collage', 'merge', 'stitch']
   },
 
-  /* ---------- 以下为预留位：功能待定，先用来看排版效果 ---------- */
   {
-    id: 'slot-02',
-    path: 'tools/slot-02/',
-    category: 'image',
+    id: 'gif-maker',
+    path: 'tools/gif-maker/',
+    category: 'video',
     color: 'purple',
-    iconWide: null,      // 有图后填 'icons/wide/slot-02.png'
-    iconCompact: null,   // 有图后填 'icons/compact/slot-02.png'
-    glyph: 'star',
+    iconWide: 'icons/wide/gif-maker.png',
+    iconCompact: 'icons/compact/gif-maker.png',
+    glyph: 'film',
     status: 'soon',
-    name: { zh: '工具 02', en: 'Tool 02' },
-    desc: { zh: '预留位置，功能待定。', en: 'Reserved slot, coming soon.' },
-    tags: []
+    name: { zh: 'GIF 制作', en: 'GIF Maker' },
+    desc: { zh: '截一段视频，做成动图表情包。', en: 'Turn a video clip into an animated GIF.' },
+    tags: ['动图', '表情包', 'gif', '视频', 'video', 'sticker']
   },
+
+  /* ---------- 以下为预留位：功能待定，先用来看排版效果 ---------- */
   {
     id: 'slot-03',
     path: 'tools/slot-03/',
