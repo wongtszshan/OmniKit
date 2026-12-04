@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
   grid-template-areas:
     "stage result"
-    "stage rules";
+    "rules rules";
   gap: var(--gap);
   align-items: start;
 }
@@ -17,7 +17,7 @@
 .jb__stage {
   grid-area: stage;
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 3; /* 与电脑版场景插画 2000 × 1500 同比例 */
   border-radius: var(--r-xl);
   overflow: hidden;
   background:
@@ -37,13 +37,54 @@
 }
 
 .jb__stage canvas {
+  position: relative;
+  z-index: 2;
   display: block;
   width: 100%;
   height: 100%;
 }
 
+/* 场景插画：铺满整个场景，3D 杯画在它上面 */
+.jb__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.jb__scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 牌匾上的字：由网页叠上去，所以能跟着切换中英文 */
+.jb__plaque {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 12%;
+  transform: translate(-50%, -50%);
+  color: #a3405f;
+  font-size: clamp(18px, 3.4vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+/* 还没有场景插画时，用一块小牌子代替 */
+.jb__stage:not(.has-scene) .jb__plaque {
+  padding: 6px 22px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow-sm);
+  font-size: clamp(16px, 2.4vw, 24px);
+}
+
 .jb__hint {
   position: absolute;
+  z-index: 3;
   left: 50%;
   bottom: 16px;
   max-width: calc(100% - 32px);
@@ -84,6 +125,21 @@
 /* ---------- 结果 ---------- */
 .jb__result {
   grid-area: result;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 结果卡片右上角的祥云装饰 */
+.jb__result::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: -10px;
+  width: 150px;
+  height: 64px;
+  opacity: 0.5;
+  pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 64'%3E%3Cg fill='none' stroke='%23e9c6f0' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M8 50h104c14 0 24-8 24-19s-9-18-20-18c-3-8-11-12-19-12-11 0-19 7-20 17-4-3-9-4-13-3-8 2-12 9-11 16H30'/%3E%3Cpath d='M70 32c0-6 5-10 10-10s9 4 9 9'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .jb__result-main {
@@ -168,7 +224,7 @@
   font-weight: 700;
 }
 
-.jb__history-head > span {
+.jb__history-head > span:first-child {
   margin-right: auto;
 }
 
@@ -197,6 +253,12 @@
 
 .jb__mini-icon {
   display: grid;
+}
+
+.jb__divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
 }
 
 .jb__mini-icon .ico {
@@ -244,36 +306,67 @@
   font-size: var(--fs-card);
 }
 
-/* ---------- 说明 ---------- */
+/* ---------- 三种结果：三张小卡片 ---------- */
 .jb__rules {
   grid-area: rules;
 }
 
-.jb__rules ul {
+.jb__rule-list {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.jb__rules li {
+.jb__rule {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-md);
 }
 
-.jb__rules .jb__badge {
+.jb__rule--sheng { background: color-mix(in srgb, #ffd66b 22%, transparent); }
+.jb__rule--xiao { background: color-mix(in srgb, #ff86a6 18%, transparent); }
+.jb__rule--yin { background: color-mix(in srgb, #a98cff 18%, transparent); }
+
+.jb__rule-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.jb__rule .jb__badge {
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  font-size: 17px;
+  font-size: 18px;
 }
 
-.jb__rules p {
+.jb__rule strong {
+  font-size: var(--fs-body);
+}
+
+.jb__rule p {
   margin-top: 2px;
   color: var(--text-2);
   font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+/* 结果配图：3:2，没有图时自动隐藏 */
+.jb__rule-img {
+  align-self: center;
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+
+.jb__rule-img.is-missing {
+  display: none;
 }
 
 /* ============================================================
@@ -289,7 +382,29 @@
   }
 
   .jb__stage {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 10 / 7; /* 与手机版场景插画 1170 × 819 同比例 */
+  }
+
+  .jb__rule-list {
+    gap: 8px;
+  }
+
+  .jb__rule {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+
+  .jb__rule-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .jb__rule .jb__badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 15px;
   }
 
   .tool-main {

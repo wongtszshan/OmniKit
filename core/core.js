@@ -17,7 +17,7 @@
    * 当前版本号。每次更新上线时，这里和根目录的 version.json 要一起改成同一个新版本号。
    * 打开页面或从后台切回来时，会去读 version.json；发现不一样就说明有新版本。
    */
-  OK.version = '0.3.2';
+  OK.version = '0.3.3';
 
   /* 网站根目录（core.js 的上一级），工具页在子文件夹里也能找到 version.json */
   const ROOT = (function () {
@@ -284,6 +284,9 @@
     copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
     download: '<path d="M12 4v11M7 10.5l5 5 5-5M4.5 19.5h15"/>',
     share: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M7 11.5H6a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"/>',
+    volume: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/>',
     calc: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>'
   };
 

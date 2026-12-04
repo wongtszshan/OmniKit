@@ -101,6 +101,42 @@ rim.rotation.x = -Math.PI / 2;
 rim.position.y = 0.002;
 scene.add(rim);
 
+/* 只接收影子的透明地面：有场景插画时，用它代替软垫，让杯的影子落在插画的托盘上 */
+const shadowCatcher = new THREE.Mesh(
+  new THREE.CircleGeometry(MAT_R, 64),
+  new THREE.ShadowMaterial({ opacity: 0.18 })
+);
+shadowCatcher.rotation.x = -Math.PI / 2;
+shadowCatcher.position.y = 0.001;
+shadowCatcher.receiveShadow = true;
+shadowCatcher.visible = false;
+scene.add(shadowCatcher);
+
+/* 场景插画：加载成功 → 用插画当背景，隐藏 3D 软垫；没有插画 → 保持渐变背景 + 软垫 */
+function initSceneArt() {
+  const img = $('#sceneImg');
+  const ok = () => {
+    $('#stage').classList.add('has-scene');
+    mat.visible = false;
+    rim.visible = false;
+    shadowCatcher.visible = true;
+    render();
+  };
+  const missing = () => { $('#scenePic').hidden = true; };
+  if (img.complete && img.naturalWidth) ok();
+  else if (img.complete) missing();
+  else {
+    img.addEventListener('load', ok, { once: true });
+    img.addEventListener('error', missing, { once: true });
+  }
+  // 三种结果的配图：没有图时隐藏
+  document.querySelectorAll('.jb__rule-img').forEach((el) => {
+    const hide = () => el.classList.add('is-missing');
+    if (el.complete && !el.naturalWidth) hide();
+    else el.addEventListener('error', hide, { once: true });
+  });
+}
+
 function applySceneTheme() {
   const dark = theme.resolved() === 'dark';
   mat.material.color.set(dark ? '#4a3463' : '#ffe8f1');
@@ -508,7 +544,7 @@ function renderHistory() {
 
 function renderSoundBtn() {
   $('#soundBtn').setAttribute('aria-pressed', String(state.sound));
-  $('#soundIcon').innerHTML = OK.icon(state.sound ? 'bolt' : 'close');
+  $('#soundIcon').innerHTML = OK.icon(state.sound ? 'volume' : 'mute');
 }
 
 /* ========== 画布尺寸跟着容器变 ========== */
@@ -519,10 +555,13 @@ function resize() {
   const h = stage.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // 屏幕越窄，镜头离得越远，保证软垫完整
-  const dist = camera.aspect < 1.1 ? 8.6 : 6.4;
-  camera.position.set(0, dist * 0.78, dist * 0.68);
-  camera.lookAt(0, 0, 0.05);
+  // 镜头：俯角 38°，看向托盘中心稍后方，让托盘落在画面中下部，上方留给牌楼
+  // （场景插画模板就是按这个镜头算出来的，改这里要同时改模板）
+  const ELEV = 38 * Math.PI / 180;
+  const DIST = camera.aspect < 1.1 ? 10 : 8;
+  const LOOK_Z = -0.5;
+  camera.position.set(0, DIST * Math.sin(ELEV), DIST * Math.cos(ELEV) + LOOK_Z);
+  camera.lookAt(0, 0, LOOK_Z);
   camera.updateProjectionMatrix();
   render();
 }
@@ -562,6 +601,7 @@ function init() {
   renderHistory();
   showResult(null);
   applySceneTheme();
+  initSceneArt();
   resize();
 }
 
