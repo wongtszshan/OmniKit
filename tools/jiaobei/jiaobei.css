@@ -5,10 +5,11 @@
 /* 电脑：左边大场景，右边结果和说明；手机：上下排列 */
 .jb {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
   grid-template-areas:
     "stage result"
-    "rules rules";
+    "stage rules";
+  grid-template-rows: auto 1fr;
   gap: var(--gap);
   align-items: start;
 }
@@ -185,8 +186,8 @@
 
 /* ---------- 历史 ---------- */
 .jb__history {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 
@@ -276,8 +277,8 @@
 }
 
 .jb__toss {
-  margin-top: 18px;
-  min-height: 52px;
+  margin-top: 14px;
+  min-height: 50px;
   font-size: var(--fs-card);
 }
 
@@ -286,10 +287,15 @@
   grid-area: rules;
 }
 
+.jb__rules .panel__title {
+  margin-bottom: 10px;
+}
+
+/* 电脑：三种结果竖着排在右栏，每行左字右图 */
 .jb__rule-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -297,9 +303,9 @@
 
 .jb__rule {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 10px;
-  padding: 14px;
+  padding: 6px 12px;
   border-radius: var(--r-md);
 }
 
@@ -309,8 +315,9 @@
 
 .jb__rule-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .jb__rule .jb__badge {
@@ -333,9 +340,9 @@
 
 /* 结果配图：3:2，没有图时自动隐藏 */
 .jb__rule-img {
-  align-self: center;
-  width: 100%;
-  max-width: 220px;
+  flex: none;
+  width: clamp(80px, 6.4vw, 108px);
+  margin-left: auto;
   aspect-ratio: 3 / 2;
   object-fit: contain;
 }
@@ -360,13 +367,22 @@
     aspect-ratio: 10 / 7; /* 与手机版场景插画 1170 × 819 同比例 */
   }
 
+  /* 手机：三张卡片并排，每张上字下图 */
   .jb__rule-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
   .jb__rule {
+    flex-direction: column;
+    align-items: stretch;
     padding: 10px 8px;
     gap: 6px;
+  }
+
+  .jb__rule-img {
+    width: 100%;
+    margin: 0;
   }
 
   .jb__rule-head {
