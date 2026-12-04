@@ -49,6 +49,9 @@
     if (view === 'all') {
       const cat = parts[1];
       state.cat = CATS.some((c) => c.id === cat) ? cat : 'all';
+    } else {
+      // 回到首页或收藏页时，分类重置为「全部」，不沿用之前选过的分类
+      state.cat = 'all';
     }
   }
 
@@ -213,9 +216,11 @@
     } else if (state.homeTab === 'recent') {
       body = recentList.length ? gridHTML(recentList) : emptyHTML('empty.recent', 'clock');
     } else {
-      const list = TOOLS.filter((t) => state.cat === 'all' || t.category === state.cat);
-      // 工具多于 6 个时才显示分类小标签，工具少时没必要
-      body = (CATS.length > 1 && TOOLS.length > 6 ? chipsHTML() : '') + gridHTML(list);
+      // 工具多于 6 个时才显示分类小标签；没显示小标签时，一律显示全部工具
+      const showChips = CATS.length > 1 && TOOLS.length > 6;
+      const cat = showChips ? state.cat : 'all';
+      const list = TOOLS.filter((t) => cat === 'all' || t.category === cat);
+      body = (showChips ? chipsHTML() : '') + gridHTML(list);
     }
 
     return (
