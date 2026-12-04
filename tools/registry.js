@@ -25,7 +25,7 @@ window.OMNIKIT.config = {
 
   // 首页 banner 整张图：电脑横版 2720 × 600，手机 1080 × 540
   heroDesktop: 'assets/hero-desktop.png',
-  heroMobile: 'assets/hero-mobile.png',
+  heroMobile: 'assets/hero-mobile.png?v=2',   // 换图后把 v= 的数字加 1，避免手机用旧缓存
 
   // 默认插画：工具还没有自己的图时显示这一张
   defaultIconWide: 'icons/wide/image-stitch.png',
