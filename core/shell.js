@@ -68,8 +68,14 @@
     const ready = tool.status === 'ready';
     const color = ['pink', 'purple', 'mint', 'peach', 'sky'].indexOf(tool.color) >= 0 ? tool.color : 'pink';
 
-    const art = tool.icon
-      ? '<img src="' + escapeHTML(tool.icon) + '" alt="" loading="lazy" decoding="async">'
+    // 两套插画：电脑用 iconWide（16:10），手机用 iconCompact（5:4）
+    const wide = tool.iconWide || tool.iconCompact;
+    const compact = tool.iconCompact || tool.iconWide;
+    const art = wide
+      ? '<picture>' +
+          '<source media="(max-width: 560px)" srcset="' + escapeHTML(compact) + '">' +
+          '<img src="' + escapeHTML(wide) + '" alt="" loading="lazy" decoding="async">' +
+        '</picture>'
       : '<span class="glyph-tile">' + icon(tool.glyph) + '</span>';
 
     const link = ready
@@ -131,8 +137,16 @@
   }
 
   function heroHTML() {
+    const desk = CONFIG.heroDesktop || CONFIG.heroMobile;
+    const mobile = CONFIG.heroMobile || CONFIG.heroDesktop;
+    const bg = desk
+      ? '<picture class="hero__bg">' +
+          '<source media="(max-width: 760px)" srcset="' + escapeHTML(mobile) + '">' +
+          '<img src="' + escapeHTML(desk) + '" alt="" decoding="async">' +
+        '</picture>'
+      : '';
     return (
-      '<section class="hero" aria-labelledby="heroTitle">' +
+      '<section class="hero' + (desk ? ' has-bg' : '') + '" aria-labelledby="heroTitle">' + bg +
         '<svg class="hero__clouds" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">' +
           '<g fill="#fff" opacity=".55">' +
             '<ellipse cx="80" cy="300" rx="170" ry="70"/><ellipse cx="230" cy="320" rx="150" ry="55"/>' +
@@ -163,9 +177,8 @@
   function mountHeroArt() {
     const slot = $('#heroArt');
     if (!slot) return;
-    if (CONFIG.heroImage) {
-      slot.innerHTML = '<img src="' + escapeHTML(CONFIG.heroImage) + '" alt="" decoding="async">';
-    } else {
+    // 没有 banner 图时显示占位插画
+    if (!CONFIG.heroDesktop && !CONFIG.heroMobile) {
       slot.appendChild($('#heroArtTpl').content.cloneNode(true));
     }
   }

@@ -506,7 +506,7 @@ svg {
 /* ---------- 工具卡片 ---------- */
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: var(--gap);
 }
 
@@ -515,12 +515,11 @@ svg {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "text art"
-    "go   art";
+    "art  art"
+    "text go";
   align-items: start;
-  gap: 4px 8px;
-  min-height: clamp(150px, 11vw, 178px);
-  padding: clamp(16px, 1.4vw, 22px);
+  gap: 4px 10px;
+  padding: clamp(12px, 1vw, 16px) clamp(16px, 1.4vw, 22px) clamp(16px, 1.4vw, 20px);
   border-radius: var(--r-lg);
   color: var(--card-ink);
   background: var(--card-pink);
@@ -587,7 +586,6 @@ svg {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
 }
 
 .card__arrow {
@@ -617,6 +615,10 @@ svg {
 }
 
 .card__badge {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
   padding: 4px 10px;
   white-space: nowrap;
   border-radius: var(--r-pill);
@@ -630,16 +632,20 @@ svg {
 /* 右侧插画区：有图片显示图片，没有就显示占位图标 */
 .card__art {
   grid-area: art;
-  align-self: center;
-  width: clamp(92px, 7.6vw, 124px);
-  aspect-ratio: 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   display: grid;
   place-items: center;
+  margin-bottom: 6px;
   transition: transform 0.25s ease;
 }
 
 .card:hover .card__art {
-  transform: rotate(-4deg) scale(1.05);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.card__art picture {
+  display: contents;
 }
 
 .card__art img {
@@ -652,7 +658,8 @@ svg {
 .glyph-tile {
   display: grid;
   place-items: center;
-  width: 78%;
+  width: auto;
+  height: 66%;
   aspect-ratio: 1;
   border-radius: 28%;
   background: linear-gradient(160deg, #ffffff 0%, rgba(255, 255, 255, 0.82) 100%);
@@ -752,27 +759,40 @@ svg {
     gap: 12px;
   }
 
+  /* 手机：文字在左，插画在右（插画框 5:4） */
   .card {
+    grid-template-columns: minmax(0, 1fr) 46%;
     grid-template-areas:
-      "text text"
+      "text art"
       "go   art";
-    min-height: 168px;
-    padding: 14px 12px 12px 14px;
+    align-items: start;
+    min-height: 150px;
+    padding: 14px 8px 12px 14px;
     gap: 2px 4px;
   }
 
-  .card__text {
-    padding-right: 26px;
+  .card__title {
+    font-size: 16px;
   }
 
   .card__desc {
-    -webkit-line-clamp: 2;
+    font-size: 12px;
+    -webkit-line-clamp: 3;
   }
 
   .card__art {
-    width: 66px;
+    width: 100%;
+    aspect-ratio: 5 / 4;
     align-self: end;
-    margin: -6px -2px -2px 0;
+    margin: 0;
+  }
+
+  .glyph-tile {
+    height: 72%;
+  }
+
+  .card__badge {
+    position: static;
   }
 
   .card__go {

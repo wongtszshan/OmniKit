@@ -32,11 +32,17 @@ OmniKit/
 
 ## 图片规格
 
-| 用途 | 尺寸 | 格式 | 放哪里 |
+| 用途 | 比例 | 导出尺寸 | 放哪里 / 填哪里 |
 |---|---|---|---|
-| 工具图标 | 512 × 512 | 透明背景 WebP / PNG | `icons/<tool-id>.webp` |
-| 首页横幅插画 | 1200 × 640 | 透明背景 WebP / PNG | `assets/hero.webp`，填到 `registry.js` 的 `config.heroImage` |
-| Logo | 256 × 256 | 透明背景 WebP / PNG / SVG | `assets/logo.webp`，填到 `config.logoImage` |
+| 工具插画 · 电脑版（插画在上） | 16:10 | 800 × 500 | `icons/wide/<tool-id>.webp` → `iconWide` |
+| 工具插画 · 手机版（插画在右） | 5:4 | 400 × 320 | `icons/compact/<tool-id>.webp` → `iconCompact` |
+| Banner · 电脑横版 | 约 4.5:1 | 2720 × 600 | `assets/hero-desktop.webp` → `config.heroDesktop` |
+| Banner · 手机版 | 2:1 | 1080 × 540 | `assets/hero-mobile.webp` → `config.heroMobile` |
+| Logo | 1:1 | 256 × 256 | `assets/logo.webp` → `config.logoImage` |
+
+- 工具插画：透明背景，WebP 或 PNG；只给一套时电脑和手机共用。
+- 电脑横版 banner：左边约 50% 留给文字；屏幕窄时会从左边裁掉一些，角色放右侧。
+- 手机 banner：左边约 55% 留给文字，角色放在右边 45%。
 
 ## 快捷键
 
