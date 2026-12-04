@@ -529,11 +529,6 @@
   pointer-events: auto;
 }
 
-/* ---------- 手机底部导航 ---------- */
-.tabbar {
-  display: none;
-}
-
 /* ============================================================
    中等屏幕：收起文字导航
    ============================================================ */
@@ -640,58 +635,19 @@
     max-height: 150px;
   }
 
-  main {
-    padding-bottom: calc(96px + var(--safe-bottom));
-  }
-
   .footer {
-    padding-bottom: 8px;
-  }
-
-  .tabbar {
-    position: fixed;
-    z-index: 60;
-    left: 10px;
-    right: 10px;
-    bottom: calc(8px + var(--safe-bottom));
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px;
-    border-radius: 26px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    backdrop-filter: blur(16px) saturate(1.4);
-  }
-
-  .tabbar__item {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 2px;
-    min-height: 56px;
-    border-radius: 20px;
-    color: var(--text-2);
-    font-size: 12px;
-    font-weight: 600;
-    transition: background-color 0.18s ease, color 0.18s ease;
-  }
-
-  .tabbar__item .ico {
-    width: 24px;
-    height: 24px;
-  }
-
-  .tabbar__item.is-on {
-    color: var(--primary-ink);
-    background: var(--primary-soft);
+    padding-bottom: calc(16px + var(--safe-bottom));
   }
 
   .to-top {
-    bottom: calc(96px + var(--safe-bottom));
+    bottom: calc(20px + var(--safe-bottom));
     width: 44px;
     height: 44px;
+  }
+
+  /* 手机顶部按钮稍微收窄，保证 390 宽放得下 */
+  .topbar__actions {
+    gap: 6px;
   }
 }
 

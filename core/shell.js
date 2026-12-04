@@ -293,7 +293,6 @@
   function renderCategoryLists() {
     const items = categoryItemsHTML();
     $('#catMenu').innerHTML = items;
-    $('#catSheetBody').innerHTML = items;
   }
 
   /* ========== 收藏与最近使用 ========== */
@@ -475,10 +474,6 @@
     }
     if (t.closest('[data-open-settings]')) {
       openSheet('settingsSheet');
-      return;
-    }
-    if (t.closest('[data-open-categories]')) {
-      openSheet('catSheet');
       return;
     }
     if (t.closest('[data-close-sheet]') || t.closest('#backdrop')) {

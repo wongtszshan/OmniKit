@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="OmniKit">
   <link rel="stylesheet" href="core/theme.css?v=9">
   <link rel="stylesheet" href="core/ui.css?v=10">
-  <link rel="stylesheet" href="core/shell.css?v=9">
+  <link rel="stylesheet" href="core/shell.css?v=10">
   <!-- core.js 不加 defer：尽早应用深浅色，避免闪烁 -->
   <script src="core/core.js?v=9"></script>
   <script>
@@ -23,7 +23,7 @@
   </script>
   <link rel="preload" as="image" href="assets/splash.png">
   <script src="tools/registry.js?v=9" defer></script>
-  <script src="core/shell.js?v=9" defer></script>
+  <script src="core/shell.js?v=10" defer></script>
 </head>
 <body>
 
@@ -82,7 +82,7 @@
              data-i18n-aria="nav.favorites" aria-label="收藏">
             <span data-icon="heart"></span>
           </a>
-          <button class="icon-btn icon-btn--purple desk-only" type="button" data-open-settings
+          <button class="icon-btn icon-btn--purple" type="button" data-open-settings
                   data-i18n-aria="nav.settings" aria-label="设置">
             <span data-icon="sliders"></span>
           </button>
@@ -111,24 +111,6 @@
     <p><strong data-i18n="brand">OmniKit</strong> · <span data-i18n="footer">所有处理都在你的浏览器本地完成</span> · <span id="ver"></span></p>
   </footer>
 
-  <!-- ==================== 手机底部导航 ==================== -->
-  <nav class="tabbar" aria-label="tabs">
-    <a class="tabbar__item" href="#home" data-route="home">
-      <span data-icon="home"></span><span data-i18n="nav.home">首页</span>
-    </a>
-    <a class="tabbar__item" href="#all" data-route="all">
-      <span data-icon="grid"></span><span data-i18n="nav.all">全部工具</span>
-    </a>
-    <button class="tabbar__item" type="button" data-open-categories>
-      <span data-icon="layers"></span><span data-i18n="nav.categories">分类</span>
-    </button>
-    <a class="tabbar__item" href="#favorites" data-route="favorites">
-      <span data-icon="heart"></span><span data-i18n="nav.favorites">收藏</span>
-    </a>
-    <button class="tabbar__item" type="button" data-open-settings>
-      <span data-icon="sliders"></span><span data-i18n="nav.settings">设置</span>
-    </button>
-  </nav>
 
   <button class="icon-btn to-top" type="button" id="toTop" data-i18n-aria="a11y.top" aria-label="回到顶部">
     <span data-icon="up"></span>
@@ -172,16 +154,6 @@
     </div>
   </aside>
 
-  <!-- 手机分类面板 -->
-  <aside class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle">
-    <div class="sheet__head">
-      <h2 class="sheet__title" id="catTitle" data-i18n="nav.categories">分类</h2>
-      <button class="icon-btn" type="button" data-close-sheet data-i18n-aria="a11y.close" aria-label="关闭">
-        <span data-icon="close"></span>
-      </button>
-    </div>
-    <div class="sheet__body" id="catSheetBody"></div>
-  </aside>
 
   <!-- ==================== 横幅占位插画（提供图片后自动替换） ==================== -->
   <template id="heroArtTpl">
