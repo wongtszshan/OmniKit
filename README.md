@@ -3,6 +3,15 @@
 日常在线小工具合集，部署在 GitHub Pages。电脑浏览器为主，手机也能用。
 所有处理都在浏览器本地完成，不上传文件。
 
+## 现有工具
+
+| 工具 | 分类 | 简介 | 文件夹 |
+|---|---|---|---|
+| 图片拼接 | 图片 | 把多张图片拼成一张长图或网格图。 | `tools/image-stitch/` |
+| GIF 制作 | 视频 | 截一段视频，做成动图表情包。 | `tools/gif-maker/` |
+| 掷圣杯 | 趣味 | 心里默念问题，掷杯看答案。 | `tools/jiaobei/` |
+| 吉日小签 | 趣味 | 每天一张小签，看看今日宜忌。 | `tools/daily-card/` |
+
 ## 目录结构
 
 ```
@@ -26,12 +35,16 @@ OmniKit/
 
 ## 新增一个工具
 
-登记表里有 `slot-02` 到 `slot-13` 共 12 个预留位，用来看排版效果。把预留位变成真工具：
-
 1. 复制 `tools/_template/`，改名为工具 id（如 `tools/qr-maker/`）。
-2. 在 `tools/registry.js` 里改那个预留位的 `id`、`path`、`name`、`desc`，`status` 设为 `'ready'`。
+2. 在 `tools/registry.js` 里加一段新工具（照着已有工具的格式写），先加上 `hidden: true`，
+   这样做的过程中首页看不到它，可以直接打开 `tools/<tool-id>/` 测试。
 3. 插画放进 `icons/wide/` 和 `icons/compact/`，填 `iconWide` / `iconCompact`。
    还没有图时留 `null`，会自动显示 `config` 里的默认插画。
+4. 做好后删掉 `hidden: true`，`status` 设为 `'ready'`，入口就正式上线了。
+5. 在上面的「现有工具」表格里补一行。
+
+登记表最后还留着 `slot-03` 到 `slot-13` 共 11 个隐藏的预留位，只用来看排版效果；
+需要时把 `hidden` 改成 `false` 就能看到，平时保持隐藏。
 
 ## 图片规格
 
