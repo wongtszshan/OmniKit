@@ -3,6 +3,10 @@
  * ------------------------------------------------------------
  * 流程：打开视频 → 拖裁切框、选片段 → 设置 → 逐帧截图 → 后台线程编码 GIF → 下载 / 保存到相册
  *
+ * 加文字（测试版）：网址带 ?beta=1 打开后才有「加文字」，之后会记住；?beta=0 关掉。
+ *   每截一帧，先画画面，再用 core/text-overlay.js 在同一块画布上写字，所以每一帧都有字。
+ *   裁切框里叠了一层透明画布，用同一个函数画字，看到的位置和大小就是成品的样子。
+ *
  * 页面上有两个 <video>：
  *   video    给你看、拖裁切框、播放选中段
  *   sampler  藏在后台，专门用来截图（做缩略图、估算大小、生成 GIF），不打扰你播放
@@ -41,6 +45,17 @@
   };
   const settings = Object.assign({}, DEFAULTS, store.get('gif:settings', {}));
   const saveSettings = () => store.set('gif:settings', settings);
+
+  /* ========== 加文字（测试版开关） ========== */
+  const TX = OK.textOverlay;
+  const BETA = (function () {
+    const flag = new URLSearchParams(location.search).get('beta');
+    if (flag === '1') store.set('gif:beta', true);
+    if (flag === '0') store.set('gif:beta', false);
+    return !!store.get('gif:beta', false);
+  })();
+  const textOpts = TX.load();
+  let textPanel = null;
 
   /* ========== 状态 ========== */
   const video = $('#video');
@@ -259,6 +274,7 @@
     $('#dropZone').hidden = true;
     $('#stageWrap').hidden = false;
     $('#clip').hidden = false;
+    $('#textBlock').hidden = !BETA;
     $('#changeBtn').hidden = false;
 
     sizeStage();
@@ -289,6 +305,7 @@
     $('#dropZone').hidden = false;
     $('#stageWrap').hidden = true;
     $('#clip').hidden = true;
+    $('#textBlock').hidden = true;
     $('#changeBtn').hidden = true;
     updateActions();
   }
@@ -301,6 +318,7 @@
     const maxH = Math.max(220, window.innerHeight * (window.innerWidth > 860 ? 0.58 : 0.5));
     stage.style.aspectRatio = state.vw + ' / ' + state.vh;
     stage.style.maxWidth = Math.round(maxH * ratio) + 'px';
+    requestAnimationFrame(renderTextLayer);
   }
 
   window.addEventListener('resize', sizeStage);
@@ -368,6 +386,28 @@
     el.style.width = c.w * 100 + '%';
     el.style.height = c.h * 100 + '%';
     el.classList.toggle('is-locked', settings.ratio === 'original');
+    renderTextLayer();
+  }
+
+  /** 裁切框上的文字预览：和成品用同一个函数画，比例一样 */
+  function renderTextLayer() {
+    const canvas = $('#cropText');
+    const box = $('#crop');
+    if (!BETA || !TX.hasText(textOpts) || !box.clientWidth) {
+      canvas.hidden = true;
+      return;
+    }
+    canvas.hidden = false;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(box.clientWidth * dpr));
+    const h = Math.max(1, Math.round(box.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    TX.draw(ctx, w, h, textOpts);
   }
 
   function initCropDrag() {
@@ -375,6 +415,18 @@
     let drag = null;
 
     stage.addEventListener('pointerdown', (e) => {
+      // 先看是不是按在文字上：是就拖文字，不动裁切框
+      const box = $('#crop').getBoundingClientRect();
+      const px = e.clientX - box.left;
+      const py = e.clientY - box.top;
+      if (BETA && !e.target.closest('[data-handle]') && TX.hit(box.width, box.height, textOpts, px, py)) {
+        e.preventDefault();
+        stage.setPointerCapture(e.pointerId);
+        const c = TX.center(box.width, box.height, textOpts);
+        drag = { mode: 'text', box: box, dx: c.x - px / box.width, dy: c.y - py / box.height };
+        return;
+      }
+
       if (settings.ratio === 'original') return;
       const handle = e.target.closest('[data-handle]');
       const inBox = e.target.closest('#crop');
@@ -393,6 +445,14 @@
 
     stage.addEventListener('pointermove', (e) => {
       if (!drag) return;
+      if (drag.mode === 'text') {
+        const b = drag.box;
+        TX.moveTo(textOpts, (e.clientX - b.left) / b.width + drag.dx, (e.clientY - b.top) / b.height + drag.dy);
+        renderTextLayer();
+        if (textPanel) textPanel.sync();
+        updateAll();
+        return;
+      }
       const dx = (e.clientX - drag.px) / drag.rect.width;
       const dy = (e.clientY - drag.py) / drag.rect.height;
       const s = drag.start;
@@ -604,6 +664,7 @@
     grabCtx.imageSmoothingEnabled = true;
     grabCtx.imageSmoothingQuality = 'high';
     grabCtx.drawImage(sampler, p.sx, p.sy, p.sw, p.sh, 0, 0, w, h);
+    if (BETA) TX.draw(grabCtx, w, h, textOpts);
     return grabCtx.getImageData(0, 0, w, h).data;
   }
 
@@ -871,6 +932,12 @@
     i18n.apply();
     syncControls();
     bindEvents();
+    if (BETA) {
+      textPanel = TX.mountPanel($('#textPanel'), textOpts, () => {
+        renderTextLayer();
+        updateAll();
+      });
+    }
     initCropDrag();
     initTimeline();
     updateActions();

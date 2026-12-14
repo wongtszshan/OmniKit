@@ -74,6 +74,21 @@ window.OMNIKIT.tools = [
   },
 
   {
+    id: 'image-text',
+    path: 'tools/image-text/',
+    category: 'image',
+    color: 'peach',
+    iconWide: null,
+    iconCompact: null,
+    glyph: 'text',
+    status: 'ready',
+    hidden: true,   // 测试版：首页先不显示，直接打开 tools/image-text/ 测试
+    name: { zh: '图片加字', en: 'Add Text' },
+    desc: { zh: '给图片或 GIF 动图加上文字。', en: 'Put text on a picture or an animated GIF.' },
+    tags: ['加字', '文字', '配字', '表情包', '水印', 'text', 'caption', 'meme', 'gif']
+  },
+
+  {
     id: 'jiaobei',
     path: 'tools/jiaobei/',
     category: 'fun',

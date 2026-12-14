@@ -1,0 +1,147 @@
+/* ============================================================
+   公共：文字设置面板（图片加字、GIF 制作共用）
+   ============================================================ */
+
+.tx {
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- 输入框 ---------- */
+.tx__input-wrap {
+  position: relative;
+}
+
+.tx__input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 44px 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, var(--fs-body)); /* 16px 以上，iPhone 点进去不会自动放大页面 */
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.tx__input:focus {
+  outline: none;
+  border-color: var(--primary-2);
+  box-shadow: var(--ring);
+}
+
+.tx__input::placeholder {
+  color: var(--text-3);
+}
+
+.tx__clear {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--text-3);
+}
+
+.tx__clear .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.tx__clear:hover {
+  color: var(--primary-ink);
+}
+
+/* ---------- 位置 / 字号 / 样式 ---------- */
+.tx__row {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+/* 样式按钮多，标签放上面，一行放得下 */
+.tx__row--stack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.tx__label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.tx__row .segmented button {
+  flex: 1;
+}
+
+.tx__styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tx-style {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 12px;
+  background: #b9adc9;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.tx-style:hover {
+  transform: translateY(-1px);
+}
+
+.tx-style.is-on {
+  box-shadow: 0 0 0 3px var(--surface-solid), 0 0 0 5px var(--primary);
+}
+
+/* 样式按钮上的「字」就是这个样式的缩影 */
+.tx-style span {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--tx-band, transparent);
+  color: var(--tx-fill);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+  -webkit-text-stroke: 4px var(--tx-stroke);
+  paint-order: stroke fill;
+}
+
+.tx-style--custom {
+  background:
+    linear-gradient(#b9adc9, #b9adc9) padding-box,
+    conic-gradient(#ff7b9c, #ffc53d, #6fd3a3, #6fb2f7, #a98cff, #ff7b9c) border-box;
+  border: 3px solid transparent;
+}
+
+.tx__hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* 「测试」小标签 */
+.beta-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}

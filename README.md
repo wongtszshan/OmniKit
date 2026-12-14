@@ -26,6 +26,8 @@ OmniKit/
 │   ├── tool.css          工具页面布局
 │   ├── core.js           本地存储、中英文切换、深浅色、图标、提示
 │   ├── shell.js          主界面逻辑：搜索、分类、收藏、最近使用
+│   ├── text-overlay.js   在图片 / 动图上写字（图片加字、GIF 制作共用）
+│   ├── text-overlay.css  文字设置面板的样式
 │   └── tool.js           工具页面顶部栏逻辑
 └── tools/
     ├── registry.js       工具登记表

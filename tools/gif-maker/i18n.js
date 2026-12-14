@@ -47,7 +47,10 @@ OMNIKIT.i18n.extend({
     'gf.toast.fail': '生成失败，试试缩短片段或调小宽度',
     'gf.toast.downloaded': '已开始下载',
     'gf.toast.saveHint': '在弹出的菜单里选「存储图像」',
-    'gf.file': '动图'
+    'gf.file': '动图',
+    'gf.text': '加文字',
+    'gf.beta': '测试',
+    'gf.textOptional': '可选，不填就没有字'
   },
   en: {
     'gf.name': 'GIF Maker',
@@ -96,6 +99,9 @@ OMNIKIT.i18n.extend({
     'gf.toast.fail': "Couldn't create the GIF. Try a shorter clip or a smaller width.",
     'gf.toast.downloaded': 'Download started',
     'gf.toast.saveHint': 'Choose “Save Image” in the menu',
-    'gf.file': 'gif'
+    'gf.file': 'gif',
+    'gf.text': 'Add text',
+    'gf.beta': 'Beta',
+    'gf.textOptional': 'Optional. Leave empty for no text.'
   }
 });

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2f8">
+  <title>图片加字 · OmniKit</title>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="OmniKit">
+  <link rel="stylesheet" href="../../core/theme.css?v=0.4.3">
+  <link rel="stylesheet" href="../../core/ui.css?v=0.4.3">
+  <link rel="stylesheet" href="../../core/tool.css?v=0.4.3">
+  <link rel="stylesheet" href="../../core/text-overlay.css?v=0.4.3">
+  <link rel="stylesheet" href="imgtext.css?v=0.4.3">
+  <script src="../../core/core.js?v=0.4.3"></script>
+  <script src="../../core/tool.js?v=0.4.3" defer></script>
+  <script src="../../core/text-overlay.js?v=0.4.3"></script>
+  <script src="i18n.js?v=0.4.3"></script>
+  <script src="imgtext.js?v=0.4.3" defer></script>
+</head>
+<body>
+
+  <!-- ==================== 顶部栏 ==================== -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar__inner">
+        <a class="icon-btn" href="../../" data-i18n-aria="tool.back" aria-label="返回工具箱">
+          <span data-icon="back"></span>
+        </a>
+        <h1 class="tool-title">
+          <span data-i18n="it.name">图片加字</span>
+          <span class="beta-tag" data-i18n="it.beta">测试</span>
+        </h1>
+        <span class="topbar__spacer"></span>
+        <button class="lang-pill" type="button" data-lang-toggle data-i18n-aria="a11y.lang" aria-label="切换语言">
+          <span data-lang="zh">中</span><span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle data-i18n-aria="a11y.theme" aria-label="切换深浅色"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container tool-main">
+    <div class="it">
+
+      <!-- ========== 左栏：图片、文字 ========== -->
+      <div class="it__left">
+
+        <!-- ① 图片 -->
+        <section class="panel panel--image" aria-labelledby="hImage">
+          <div class="panel__head">
+            <h2 class="panel__title" id="hImage"><span class="step">1</span><span data-i18n="it.image">图片</span></h2>
+            <label class="btn btn--soft btn--sm" id="changeBtn" hidden>
+              <input type="file" accept="image/*" class="sr-only" data-file-input>
+              <span data-icon="image"></span><span data-i18n="it.change">换一张</span>
+            </label>
+          </div>
+
+          <label class="drop" id="dropZone">
+            <input type="file" accept="image/*" class="sr-only" data-file-input>
+            <span class="drop__icon" data-icon="image"></span>
+            <span class="drop__main" data-i18n="it.drop.main">拖入图片，或点这里选择</span>
+            <span class="drop__sub" id="dropSub" data-i18n="it.drop.sub">也可以按 Ctrl+V 粘贴截图。支持 GIF 动图</span>
+          </label>
+
+          <div class="file-info" id="fileInfo" hidden>
+            <span class="file-info__name" id="fileName"></span>
+            <span class="file-info__meta" id="fileMeta"></span>
+          </div>
+          <p class="notice" id="gifNotice" hidden></p>
+        </section>
+
+        <!-- ② 文字 -->
+        <section class="panel panel--text" aria-labelledby="hText">
+          <h2 class="panel__title" id="hText"><span class="step">2</span><span data-i18n="it.text">文字</span></h2>
+          <div id="textPanel"></div>
+        </section>
+      </div>
+
+      <!-- ========== 右栏：预览、导出 ========== -->
+      <div class="it__right">
+
+        <section class="panel panel--preview" aria-labelledby="hPreview">
+          <div class="panel__head">
+            <h2 class="panel__title" id="hPreview" data-i18n="it.preview">预览</h2>
+            <span class="panel__meta" id="sizeInfo"></span>
+          </div>
+          <div class="preview" id="preview">
+            <div class="preview__empty" id="emptyState">
+              <span class="preview__icon" data-icon="text"></span>
+              <p data-i18n="it.empty">加入一张图片，这里会显示加好字的效果</p>
+            </div>
+            <div class="it-stage" id="stage" hidden>
+              <img id="srcImg" alt="" draggable="false">
+              <canvas id="textLayer"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--export" aria-labelledby="hExport">
+          <h2 class="panel__title" id="hExport"><span class="step">3</span><span data-i18n="it.export">导出</span></h2>
+
+          <div class="field field--compact" id="formatField">
+            <span class="field__label" data-i18n="it.format">格式</span>
+            <div class="segmented">
+              <button type="button" data-format="png">PNG</button>
+              <button type="button" data-format="jpeg">JPG</button>
+            </div>
+          </div>
+          <p class="hint" id="gifOut" data-i18n="it.gifOut" hidden>动图会导出成 GIF，保留动画</p>
+
+          <div class="progress" id="progress" hidden>
+            <div class="progress__bar"><i id="progressFill"></i></div>
+            <p class="progress__text" id="progressText"></p>
+          </div>
+
+          <div class="export-bar" id="exportBar">
+            <button class="btn btn--ghost" type="button" id="btnCopy">
+              <span data-icon="copy"></span><span data-i18n="it.copy">复制</span>
+            </button>
+            <button class="btn btn--primary" type="button" id="btnDownload">
+              <span data-icon="download"></span><span data-i18n="it.download">下载</span>
+            </button>
+          </div>
+          <p class="hint hint--center" data-i18n="it.local">所有处理都在你的浏览器里完成，图片不会上传</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- 拖入图片时的全屏提示 -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay__box">
+      <span data-icon="image"></span>
+      <span data-i18n="it.dropHere">松开鼠标，打开图片</span>
+    </div>
+  </div>
+
+</body>
+</html>
