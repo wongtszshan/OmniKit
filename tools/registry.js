@@ -82,10 +82,9 @@ window.OMNIKIT.tools = [
     iconCompact: null,
     glyph: 'text',
     status: 'ready',
-    hidden: true,   // 测试版：首页先不显示，直接打开 tools/image-text/ 测试
     name: { zh: '图片加字', en: 'Add Text' },
-    desc: { zh: '给图片或 GIF 动图加上文字。', en: 'Put text on a picture or an animated GIF.' },
-    tags: ['加字', '文字', '配字', '表情包', '水印', 'text', 'caption', 'meme', 'gif']
+    desc: { zh: '给图片或 GIF 动图加文字，可以裁切、缩小。', en: 'Add text to a picture or GIF. Crop and resize too.' },
+    tags: ['加字', '文字', '配字', '表情包', '水印', '裁切', '缩小', 'text', 'caption', 'meme', 'gif', 'crop', 'resize']
   },
 
   {

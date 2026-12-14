@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * 流程：打开视频 → 拖裁切框、选片段 → 设置 → 逐帧截图 → 后台线程编码 GIF → 下载 / 保存到相册
  *
- * 加文字（测试版）：网址带 ?beta=1 打开后才有「加文字」，之后会记住；?beta=0 关掉。
+ * 加文字：
  *   每截一帧，先画画面，再用 core/text-overlay.js 在同一块画布上写字，所以每一帧都有字。
  *   裁切框里叠了一层透明画布，用同一个函数画字，看到的位置和大小就是成品的样子。
  *
@@ -46,14 +46,8 @@
   const settings = Object.assign({}, DEFAULTS, store.get('gif:settings', {}));
   const saveSettings = () => store.set('gif:settings', settings);
 
-  /* ========== 加文字（测试版开关） ========== */
+  /* ========== 加文字 ========== */
   const TX = OK.textOverlay;
-  const BETA = (function () {
-    const flag = new URLSearchParams(location.search).get('beta');
-    if (flag === '1') store.set('gif:beta', true);
-    if (flag === '0') store.set('gif:beta', false);
-    return !!store.get('gif:beta', false);
-  })();
   const textOpts = TX.load();
   let textPanel = null;
 
@@ -274,7 +268,7 @@
     $('#dropZone').hidden = true;
     $('#stageWrap').hidden = false;
     $('#clip').hidden = false;
-    $('#textBlock').hidden = !BETA;
+    $('#textBlock').hidden = false;
     $('#changeBtn').hidden = false;
 
     sizeStage();
@@ -393,7 +387,7 @@
   function renderTextLayer() {
     const canvas = $('#cropText');
     const box = $('#crop');
-    if (!BETA || !TX.hasText(textOpts) || !box.clientWidth) {
+    if (!TX.hasText(textOpts) || !box.clientWidth) {
       canvas.hidden = true;
       return;
     }
@@ -419,7 +413,7 @@
       const box = $('#crop').getBoundingClientRect();
       const px = e.clientX - box.left;
       const py = e.clientY - box.top;
-      if (BETA && !e.target.closest('[data-handle]') && TX.hit(box.width, box.height, textOpts, px, py)) {
+      if (!e.target.closest('[data-handle]') && TX.hit(box.width, box.height, textOpts, px, py)) {
         e.preventDefault();
         stage.setPointerCapture(e.pointerId);
         const c = TX.center(box.width, box.height, textOpts);
@@ -664,7 +658,7 @@
     grabCtx.imageSmoothingEnabled = true;
     grabCtx.imageSmoothingQuality = 'high';
     grabCtx.drawImage(sampler, p.sx, p.sy, p.sw, p.sh, 0, 0, w, h);
-    if (BETA) TX.draw(grabCtx, w, h, textOpts);
+    TX.draw(grabCtx, w, h, textOpts);
     return grabCtx.getImageData(0, 0, w, h).data;
   }
 
@@ -932,12 +926,10 @@
     i18n.apply();
     syncControls();
     bindEvents();
-    if (BETA) {
-      textPanel = TX.mountPanel($('#textPanel'), textOpts, () => {
-        renderTextLayer();
-        updateAll();
-      });
-    }
+    textPanel = TX.mountPanel($('#textPanel'), textOpts, () => {
+      renderTextLayer();
+      updateAll();
+    });
     initCropDrag();
     initTimeline();
     updateActions();

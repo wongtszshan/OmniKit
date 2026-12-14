@@ -1,14 +1,21 @@
 /**
  * 图片加字
  * ------------------------------------------------------------
- * 流程：打开图片 → 输入文字、选样式 → 在预览上拖动位置 → 导出
+ * 流程：打开图片 → 选裁切比例和输出宽度 → 输入文字、选样式 → 在预览上拖动 → 导出
  *
- * 预览：原图用 <img> 显示（GIF 会照常动），上面叠一层同样大小的透明画布写字。
- *       写字用的是 core/text-overlay.js，和导出时同一个函数，看到的就是成品。
+ * 预览：原图用 <img> 显示（GIF 会照常动）。上面叠一个裁切框（框外变暗），
+ *       框里有一层透明画布写字。写字用 core/text-overlay.js，和导出时是同一个函数，
+ *       字号按「裁切后的画面」来算，所以框里看到的就是成品的样子。
+ *       在预览上按住文字 = 拖文字；按住框的其它地方 = 拖框；按住四个角 = 改大小。
+ *
+ * 成品尺寸：
+ *   1. 裁切框在原图上框出的那一块（原图像素）
+ *   2. 选了输出宽度且比这块窄 → 等比缩小到这个宽度；比这块宽就不动（不放大）
+ *   3. 超过浏览器画布上限 → 再整体缩小
  *
  * 导出：
- *   静态图：新建一块原图大小的画布 → 画原图 → 写字 → 存成 PNG / JPG
- *   动图：  浏览器的 ImageDecoder 把 GIF 一帧一帧拆出来 → 每帧画上字 →
+ *   静态图：新建成品大小的画布 → 把原图框出的那块画进去（同时缩放）→ 写字 → 存成 PNG / JPG
+ *   动图：  浏览器的 ImageDecoder 把 GIF 一帧一帧拆出来 → 每帧同样裁切、缩放、写字 →
  *           后台线程（worker.js）重新编码成 GIF，每帧时长照搬原图
  *           不支持 ImageDecoder 的浏览器（如部分 iPhone）只能用第一帧，导出静态图
  */
@@ -29,6 +36,18 @@
   const MAX_AREA = IS_IOS ? 16000000 : 100000000;
   const GIF_MAX_SIDE = 1600; // 动图太大会很慢，最长边超过就缩小
 
+  const RATIOS = { '1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '16:9': 16 / 9, '9:16': 9 / 16 };
+  const MIN_CROP = 0.06; // 裁切框最小占原图的比例
+
+  /* ========== 设置（会记住） ========== */
+  const DEFAULTS = {
+    ratio: 'original',   // original 不裁 / 1:1 / 4:3 / 3:4 / 16:9 / 9:16 / free
+    width: 'original',   // original / 1080 / 720 / custom
+    customWidth: 800
+  };
+  const settings = Object.assign({}, DEFAULTS, OK.store.get('imgtext:settings', {}));
+  const saveSettings = () => OK.store.set('imgtext:settings', settings);
+
   /* ========== 状态 ========== */
   const textOpts = TX.load();
   let textPanel = null;
@@ -42,6 +61,7 @@
     decoder: null,    // 动图拆帧器（只有能保留动画时才有）
     frames: 1,
     format: 'png',    // 静态图导出格式：png / jpeg
+    crop: { x: 0, y: 0, w: 1, h: 1 }, // 以原图宽高为 1 的比例坐标
     busy: false
   };
 
@@ -115,6 +135,49 @@
     $('#gifNotice').hidden = !firstOnly;
     $('#gifNotice').textContent = firstOnly ? t('it.gifFirstOnly') : '';
     renderAll();
+    applyRatio();
+  }
+
+  /* ============================================================
+     裁切框
+     ============================================================ */
+
+  /** 比例换算成「比例坐标」里的宽高比（原图不是正方形，所以要换算） */
+  function normRatio() {
+    const r = RATIOS[settings.ratio];
+    return r ? r * state.h / state.w : null;
+  }
+
+  /** 选比例后：放一个居中、尽量大的框 */
+  function applyRatio() {
+    if (!state.w) return;
+    if (settings.ratio === 'original') {
+      state.crop = { x: 0, y: 0, w: 1, h: 1 };
+    } else if (settings.ratio === 'free') {
+      state.crop = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
+    } else {
+      const nr = normRatio();
+      let w = 1;
+      let h = w / nr;
+      if (h > 1) {
+        h = 1;
+        w = h * nr;
+      }
+      state.crop = { x: (1 - w) / 2, y: (1 - h) / 2, w: w, h: h };
+    }
+    renderCrop();
+  }
+
+  function renderCrop() {
+    const c = state.crop;
+    const el = $('#crop');
+    el.style.left = c.x * 100 + '%';
+    el.style.top = c.y * 100 + '%';
+    el.style.width = c.w * 100 + '%';
+    el.style.height = c.h * 100 + '%';
+    el.classList.toggle('is-locked', settings.ratio === 'original');
+    renderSize();
+    renderText();
   }
 
   /* ============================================================
@@ -134,7 +197,6 @@
         ? t('it.metaGif', { w: state.w, h: state.h, n: state.frames })
         : t('it.meta', { w: state.w, h: state.h });
       $('#fileMeta').textContent = meta;
-      $('#sizeInfo').textContent = state.w + ' × ' + state.h + ' px';
     } else {
       $('#sizeInfo').textContent = '';
     }
@@ -143,18 +205,34 @@
     $('#gifOut').hidden = !isAnimated();
     $$('[data-format]').forEach((b) => b.classList.toggle('is-on', b.dataset.format === state.format));
     $('#btnCopy').disabled = isAnimated();
+    renderSize();
     renderText();
   }
 
-  /** 文字层：大小跟着图片在屏幕上显示的大小走 */
+  /** 设置按钮的选中状态 + 成品尺寸 */
+  function renderSize() {
+    $$('[data-ratio]').forEach((b) => b.classList.toggle('is-on', b.dataset.ratio === settings.ratio));
+    $$('[data-width]').forEach((b) => b.classList.toggle('is-on', b.dataset.width === settings.width));
+    $('#customWidthWrap').hidden = settings.width !== 'custom';
+    $('#customWidth').value = settings.customWidth;
+    if (!state.url) {
+      $('#outSize').textContent = '';
+      return;
+    }
+    const size = outputSize(isAnimated() ? GIF_MAX_SIDE : 0);
+    $('#outSize').textContent = t('it.outSize', { w: size.w, h: size.h });
+    $('#sizeInfo').textContent = size.w + ' × ' + size.h + ' px';
+  }
+
+  /** 文字层：大小跟着裁切框在屏幕上显示的大小走 */
   function renderText() {
-    const img = $('#srcImg');
+    const box = $('#crop');
     const canvas = $('#textLayer');
     const stage = $('#stage');
-    if (!state.url || !img.clientWidth) return;
+    if (!state.url || !box.clientWidth) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(img.clientWidth * dpr));
-    const h = Math.max(1, Math.round(img.clientHeight * dpr));
+    const w = Math.max(1, Math.round(box.clientWidth * dpr));
+    const h = Math.max(1, Math.round(box.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
@@ -165,30 +243,85 @@
     stage.classList.toggle('is-grab', TX.hasText(textOpts));
   }
 
-  /* ========== 在预览上拖动文字 ========== */
+  /* ========== 在预览上拖动：文字 / 裁切框 / 四个角 ========== */
   function initDrag() {
     const stage = $('#stage');
     let drag = null;
 
     stage.addEventListener('pointerdown', (e) => {
-      const box = $('#srcImg').getBoundingClientRect();
+      const box = $('#crop').getBoundingClientRect();
       const px = e.clientX - box.left;
       const py = e.clientY - box.top;
-      if (!TX.hit(box.width, box.height, textOpts, px, py)) return;
+      const handle = e.target.closest('[data-handle]');
+
+      // 1) 按在文字上：拖文字
+      if (!handle && TX.hit(box.width, box.height, textOpts, px, py)) {
+        e.preventDefault();
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('is-dragging');
+        // 记下按住的点和文字中心的距离，拖的时候文字不会跳
+        const c = TX.center(box.width, box.height, textOpts);
+        drag = { mode: 'text', box: box, dx: c.x - px / box.width, dy: c.y - py / box.height };
+        return;
+      }
+
+      // 2) 不裁时没有框可拖
+      if (settings.ratio === 'original') return;
+
+      // 3) 按在角上：改大小；按在框里：移动框
+      if (!handle && !e.target.closest('#crop')) return;
       e.preventDefault();
       stage.setPointerCapture(e.pointerId);
-      stage.classList.add('is-dragging');
-      // 记下按住的点和文字中心的距离，拖的时候文字不会跳
-      const c = TX.center(box.width, box.height, textOpts);
-      drag = { box: box, dx: c.x - px / box.width, dy: c.y - py / box.height };
+      drag = {
+        mode: handle ? handle.dataset.handle : 'move',
+        rect: $('#srcImg').getBoundingClientRect(),
+        px: e.clientX,
+        py: e.clientY,
+        start: Object.assign({}, state.crop)
+      };
     });
 
     stage.addEventListener('pointermove', (e) => {
       if (!drag) return;
-      const b = drag.box;
-      TX.moveTo(textOpts, (e.clientX - b.left) / b.width + drag.dx, (e.clientY - b.top) / b.height + drag.dy);
-      renderText();
-      if (textPanel) textPanel.sync();
+
+      if (drag.mode === 'text') {
+        const b = drag.box;
+        TX.moveTo(textOpts, (e.clientX - b.left) / b.width + drag.dx, (e.clientY - b.top) / b.height + drag.dy);
+        renderText();
+        if (textPanel) textPanel.sync();
+        return;
+      }
+
+      const dx = (e.clientX - drag.px) / drag.rect.width;
+      const dy = (e.clientY - drag.py) / drag.rect.height;
+      const s = drag.start;
+
+      if (drag.mode === 'move') {
+        state.crop.x = clamp(s.x + dx, 0, 1 - s.w);
+        state.crop.y = clamp(s.y + dy, 0, 1 - s.h);
+      } else {
+        // 拖角：对角固定不动
+        const right = drag.mode.indexOf('e') >= 0;
+        const bottom = drag.mode.indexOf('s') >= 0;
+        const ax = right ? s.x : s.x + s.w;
+        const ay = bottom ? s.y : s.y + s.h;
+        const maxW = right ? 1 - ax : ax;
+        const maxH = bottom ? 1 - ay : ay;
+        let w = clamp(right ? s.w + dx : s.w - dx, MIN_CROP, maxW);
+        let h = clamp(bottom ? s.h + dy : s.h - dy, MIN_CROP, maxH);
+
+        const nr = normRatio();
+        if (nr) {
+          // 锁定比例：以变化大的方向为准，再整体缩到边界内
+          if (Math.abs(dx) >= Math.abs(dy)) h = w / nr;
+          else w = h * nr;
+          const k = Math.min(1, maxW / w, maxH / h);
+          w *= k;
+          h *= k;
+        }
+        state.crop = { x: right ? ax : ax - w, y: bottom ? ay : ay - h, w: w, h: h };
+      }
+      renderCrop();
     });
 
     const end = () => {
@@ -203,11 +336,30 @@
      导出
      ============================================================ */
 
-  /** 成图尺寸：超过浏览器上限就等比缩小 */
+  /** 裁切框在原图上框出的那一块（原图像素） */
+  function cropPixels() {
+    const c = state.crop;
+    return {
+      sx: c.x * state.w,
+      sy: c.y * state.h,
+      sw: Math.max(1, c.w * state.w),
+      sh: Math.max(1, c.h * state.h)
+    };
+  }
+
+  /**
+   * 成品尺寸：先按输出宽度缩小（只缩不放），再保证不超过浏览器上限。
+   * maxSide：动图另外限制最长边，太大会很慢
+   */
   function outputSize(maxSide) {
+    const p = cropPixels();
+    let target = p.sw;
+    if (settings.width === 'custom') target = settings.customWidth;
+    else if (settings.width !== 'original') target = Number(settings.width);
+    let k = Math.min(1, target / p.sw);
     const limit = Math.min(MAX_SIDE, maxSide || Infinity);
-    const k = Math.min(1, limit / Math.max(state.w, state.h), Math.sqrt(MAX_AREA / (state.w * state.h)));
-    return { w: Math.max(1, Math.round(state.w * k)), h: Math.max(1, Math.round(state.h * k)) };
+    k = Math.min(k, limit / (Math.max(p.sw, p.sh)), Math.sqrt(MAX_AREA / (p.sw * p.sh)));
+    return { w: Math.max(1, Math.round(p.sw * k)), h: Math.max(1, Math.round(p.sh * k)) };
   }
 
   /** 静态图：画原图 + 写字，返回图片文件 */
@@ -223,8 +375,9 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, size.w, size.h);
       }
+      const p = cropPixels();
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage($('#srcImg'), 0, 0, size.w, size.h);
+      ctx.drawImage($('#srcImg'), p.sx, p.sy, p.sw, p.sh, 0, 0, size.w, size.h);
       TX.draw(ctx, size.w, size.h, textOpts);
       canvas.toBlob((blob) => {
         canvas.width = canvas.height = 0; // 尽快释放内存
@@ -241,6 +394,7 @@
     const decoder = state.decoder;
     const total = state.frames;
     const size = outputSize(GIF_MAX_SIDE);
+    const p = cropPixels();
     const track = decoder.tracks.selectedTrack;
     const repeat = track && track.repetitionCount === 0 ? -1 : 0; // 原图只播一次就照搬，其余都无限循环
 
@@ -275,7 +429,8 @@
             const ms = frame.duration ? frame.duration / 1000 : 100;
             const delay = Math.max(20, Math.round(ms / 10) * 10);
             ctx.clearRect(0, 0, size.w, size.h);
-            ctx.drawImage(frame, 0, 0, size.w, size.h);
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(frame, p.sx, p.sy, p.sw, p.sh, 0, 0, size.w, size.h);
             frame.close();
             TX.draw(ctx, size.w, size.h, textOpts);
             const rgba = ctx.getImageData(0, 0, size.w, size.h).data;
@@ -437,6 +592,28 @@
       openFile(e.dataTransfer.files[0]);
     });
 
+    // 尺寸设置
+    $$('[data-ratio]').forEach((b) => {
+      b.addEventListener('click', () => {
+        settings.ratio = b.dataset.ratio;
+        saveSettings();
+        applyRatio();
+      });
+    });
+    $$('[data-width]').forEach((b) => {
+      b.addEventListener('click', () => {
+        settings.width = b.dataset.width;
+        saveSettings();
+        renderSize();
+      });
+    });
+    $('#customWidth').addEventListener('change', (e) => {
+      const v = Math.round(Number(e.target.value));
+      settings.customWidth = clamp(v || DEFAULTS.customWidth, 16, 8192);
+      saveSettings();
+      renderSize();
+    });
+
     $$('[data-format]').forEach((b) => {
       b.addEventListener('click', () => {
         state.format = b.dataset.format;
@@ -458,6 +635,10 @@
       renderAll();
       if (!$('#gifNotice').hidden) $('#gifNotice').textContent = t('it.gifFirstOnly');
     });
+  }
+
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
   }
 
   /* ========== 启动 ========== */

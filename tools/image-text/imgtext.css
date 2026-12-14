@@ -24,10 +24,6 @@
   top: calc(var(--header-h) + var(--safe-top) + 28px);
 }
 
-.tool-title .beta-tag {
-  flex: none;
-}
-
 /* ---------- 已选图片 ---------- */
 .file-info {
   display: grid;
@@ -97,6 +93,9 @@
   position: relative;
   display: inline-block;
   max-width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px -14px rgba(60, 20, 80, 0.45);
   line-height: 0;
   touch-action: none;
   user-select: none;
@@ -113,16 +112,6 @@
   max-height: max(260px, calc(100dvh - 520px));
   width: auto;
   height: auto;
-  border-radius: 6px;
-  box-shadow: 0 10px 30px -14px rgba(60, 20, 80, 0.45);
-  pointer-events: none;
-}
-
-.it-stage canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
 }
 
@@ -133,6 +122,70 @@
 .it-stage.is-dragging {
   cursor: grabbing;
 }
+
+/* ---------- 尺寸 ---------- */
+/* 7 个比例挤在一行：按钮平分宽度、左右留白收窄 */
+.segmented--ratios button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.panel--size .hint {
+  margin-top: 10px;
+}
+
+/* ---------- 裁切框（和 GIF 制作一样的样子） ---------- */
+.crop {
+  position: absolute;
+  border: 2px solid #ff86a6;
+  border-radius: 2px;
+  box-shadow: 0 0 0 9999px rgba(10, 4, 20, 0.55);
+  cursor: move;
+}
+
+/* 不裁时：框就是整张图，不显示边线和把手 */
+.crop.is-locked {
+  border-color: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.crop.is-locked .crop__handle {
+  display: none;
+}
+
+.crop__text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.crop__handle {
+  position: absolute;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+}
+
+.crop__handle::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #ff6f95;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.crop__handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.crop__handle[data-handle="ne"] { right: 0; top: 0; cursor: nesw-resize; }
+.crop__handle[data-handle="sw"] { left: 0; bottom: 0; cursor: nesw-resize; }
+.crop__handle[data-handle="se"] { right: 0; bottom: 0; cursor: nwse-resize; }
 
 /* ---------- 导出 ---------- */
 .progress {
@@ -188,7 +241,7 @@
 }
 
 /* ============================================================
-   手机：上下排列，顺序 图片 → 预览 → 文字 → 导出
+   手机：上下排列，顺序 图片 → 预览 → 尺寸 → 文字 → 导出
    ============================================================ */
 @media (max-width: 860px) {
   .it {
@@ -204,8 +257,9 @@
 
   .panel--image { order: 1; }
   .panel--preview { order: 2; }
-  .panel--text { order: 3; }
-  .panel--export { order: 4; }
+  .panel--size { order: 3; }
+  .panel--text { order: 4; }
+  .panel--export { order: 5; }
 
   .preview {
     min-height: 200px;
