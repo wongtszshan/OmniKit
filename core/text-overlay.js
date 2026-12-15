@@ -11,6 +11,7 @@
  *   style  样式：classic 白字黑边 / inverse 黑字白边 / yellow 黄字黑边 /
  *          pink 白字粉边 / band 白字黑底条 / custom 自选颜色
  *   color  style 为 custom 时的文字颜色（描边自动选黑或白）
+ *   stroke 描边粗细：字号的百分之几（0 = 不描边），用滑动条调
  *
  * 画字的步骤（draw）：
  *   1. 算字号：画面短边 × 比例
@@ -49,7 +50,7 @@
   const STYLE_ORDER = ['classic', 'inverse', 'yellow', 'pink', 'band'];
 
   const LINE_HEIGHT = 1.22;   // 行高 = 字号 × 1.22
-  const STROKE = 0.2;         // 描边粗细 = 字号 × 0.2（一半在字外）
+  const STROKE_MAX = 25;      // 描边最粗：字号的 25%
   const MAX_WIDTH = 0.9;      // 一行最宽占画面宽度的 90%
   const EDGE = 0.045;         // 上下贴边时离边缘的距离（画面短边的比例）
 
@@ -60,7 +61,8 @@
     y: 0.85,
     size: 'm',
     style: 'classic',
-    color: '#ff5c8a'
+    color: '#ff5c8a',
+    stroke: 9
   };
 
   /* 这些标点不放在一行开头 */
@@ -80,7 +82,8 @@
       pos: o.pos === 'free' ? 'bottom' : o.pos,
       size: o.size,
       style: o.style,
-      color: o.color
+      color: o.color,
+      stroke: o.stroke
     });
   }
 
@@ -181,7 +184,9 @@
     const base = Math.min(w, h);
     const fs = Math.max(8, Math.round(base * (SIZES[o.size] || SIZES.m)));
     const st = styleOf(o);
-    const strokeW = st.stroke ? fs * STROKE : 0;
+    // 描边往字外伸出去的宽度
+    const ratio = Math.min(STROKE_MAX, Math.max(0, Number(o.stroke) || 0)) / 100;
+    const strokeW = st.stroke ? fs * ratio : 0;
     const pad = st.band ? fs * 0.38 : 0;
 
     ctx.save();
@@ -229,7 +234,7 @@
     const top = L.cy - L.blockH / 2;
     L.lines.forEach((line, i) => {
       const y = top + L.lh * (i + 0.5);
-      if (st.stroke) {
+      if (st.stroke && L.strokeW > 0) {
         ctx.lineJoin = 'round';
         ctx.miterLimit = 2;
         ctx.lineWidth = L.strokeW * 2;
@@ -291,6 +296,8 @@
       'tx.size.l': '大',
       'tx.size.xl': '特大',
       'tx.style': '样式',
+      'tx.stroke': '描边',
+      'tx.strokeNone': '无',
       'tx.style.classic': '白字黑边',
       'tx.style.inverse': '黑字白边',
       'tx.style.yellow': '黄字黑边',
@@ -313,6 +320,8 @@
       'tx.size.l': 'L',
       'tx.size.xl': 'XL',
       'tx.style': 'Style',
+      'tx.stroke': 'Outline',
+      'tx.strokeNone': 'None',
       'tx.style.classic': 'White, black outline',
       'tx.style.inverse': 'Black, white outline',
       'tx.style.yellow': 'Yellow, black outline',
@@ -371,6 +380,11 @@
             '</label>' +
           '</div>' +
         '</div>' +
+        '<div class="tx__row tx__row--range" data-tx-stroke-row>' +
+          '<span class="tx__label" data-i18n="tx.stroke"></span>' +
+          '<input type="range" class="tx__range" min="0" max="' + STROKE_MAX + '" step="1" data-tx-stroke data-i18n-aria="tx.stroke">' +
+          '<output class="tx__value" data-tx-stroke-value></output>' +
+        '</div>' +
         '<p class="tx__hint" data-tx-hint></p>' +
       '</div>';
 
@@ -379,6 +393,16 @@
     const custom = root.querySelector('.tx-style--custom');
     const hint = root.querySelector('[data-tx-hint]');
     const clearBtn = root.querySelector('[data-tx-clear]');
+    const strokeInput = root.querySelector('[data-tx-stroke]');
+    const strokeRow = root.querySelector('[data-tx-stroke-row]');
+    const strokeValue = root.querySelector('[data-tx-stroke-value]');
+
+    function showStroke() {
+      const v = Number(o.stroke) || 0;
+      strokeValue.textContent = v ? String(v) : i18n.t('tx.strokeNone');
+      // 滑动条左边一段填上颜色，看得出现在的位置
+      strokeInput.style.setProperty('--fill', (v / STROKE_MAX * 100) + '%');
+    }
 
     function sync() {
       if (input.value !== o.text) input.value = o.text;
@@ -387,6 +411,9 @@
       root.querySelectorAll('[data-tx-size]').forEach((b) => b.classList.toggle('is-on', b.dataset.txSize === o.size));
       root.querySelectorAll('[data-tx-style]').forEach((b) => b.classList.toggle('is-on', b.dataset.txStyle === o.style));
       colorInput.value = o.color;
+      strokeInput.value = o.stroke;
+      strokeRow.hidden = o.style === 'band'; // 底条样式没有描边
+      showStroke();
       custom.style.setProperty('--tx-fill', o.color);
       custom.style.setProperty('--tx-stroke', contrastStroke(o.color));
       hint.dataset.i18n = o.pos === 'free' ? 'tx.dragged' : 'tx.dragHint';
@@ -422,6 +449,14 @@
       else return;
       changed();
     });
+
+    // 拖动时实时预览，松手后记住
+    strokeInput.addEventListener('input', () => {
+      o.stroke = Number(strokeInput.value);
+      showStroke();
+      onChange(o);
+    });
+    strokeInput.addEventListener('change', () => save(o));
 
     colorInput.addEventListener('input', () => {
       o.color = colorInput.value;
