@@ -464,12 +464,19 @@
     return exportStill('image/' + state.format);
   }
 
+  /**
+   * 文件名：日期-编号，例如 20261217-01.png
+   * 编号每天从 01 开始，记在本机浏览器里；换了一天自动重来。
+   */
   function fileName(blob) {
     const d = new Date();
     const p2 = (v) => String(v).padStart(2, '0');
-    const stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes());
+    const day = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+    const seq = OK.store.get('imgtext:fileSeq', {});
+    const n = seq.day === day ? seq.n + 1 : 1;
+    OK.store.set('imgtext:fileSeq', { day: day, n: n });
     const ext = blob.type === 'image/gif' ? 'gif' : blob.type === 'image/jpeg' ? 'jpg' : 'png';
-    return t('it.file') + '-' + stamp + '.' + ext;
+    return day + '-' + p2(n) + '.' + ext;
   }
 
   /** 能不能导出：有图片就行。不输入文字也可以，只裁切、缩小 */

@@ -39,8 +39,7 @@ OMNIKIT.i18n.extend({
     'it.toast.downloaded': '已开始下载',
     'it.toast.saveHint': '在弹出的菜单里选「存储图像」',
     'it.toast.busy': '正在生成图片…',
-    'it.toast.fail': '生成失败，换一张小一点的图片试试',
-    'it.file': '加字图'
+    'it.toast.fail': '生成失败，换一张小一点的图片试试'
   },
   en: {
     'it.name': 'Add Text',
@@ -81,7 +80,6 @@ OMNIKIT.i18n.extend({
     'it.toast.downloaded': 'Download started',
     'it.toast.saveHint': 'Choose "Save Image" in the menu',
     'it.toast.busy': 'Creating image…',
-    'it.toast.fail': "Couldn't create it. Try a smaller image.",
-    'it.file': 'text-image'
+    'it.toast.fail': "Couldn't create it. Try a smaller image."
   }
 });
