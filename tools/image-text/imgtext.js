@@ -472,13 +472,10 @@
     return t('it.file') + '-' + stamp + '.' + ext;
   }
 
+  /** 能不能导出：有图片就行。不输入文字也可以，只裁切、缩小 */
   function ready() {
     if (!state.url) {
       toast(t('it.toast.needImage'));
-      return false;
-    }
-    if (!TX.hasText(textOpts)) {
-      toast(t('it.toast.needText'));
       return false;
     }
     return !state.busy;
